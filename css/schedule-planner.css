@@ -206,6 +206,107 @@
     gap: 5px;
     pointer-events: none;
 }
+.planner-page .calendar-task-list {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+}
+.planner-page .calendar-task {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 4px;
+    border-left: 3px solid #d99032;
+    border-radius: 4px;
+    background: #fff0de;
+    color: #85451a;
+    font-size: 10px;
+    line-height: 12px;
+    text-align: left;
+}
+.planner-page .calendar-task-kind {
+    flex: 0 0 auto;
+    font-size: 8px;
+    font-weight: 800;
+}
+.planner-page .calendar-task-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.planner-page .calendar-task:focus-visible {
+    outline: 2px solid #204f37;
+    outline-offset: -2px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+}
+.planner-page .calendar-task:focus-visible .calendar-task-name {
+    width: 100%;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+}
+.planner-page .calendar-task.is-completed {
+    border-left-color: #9aa6a0;
+    background: #edf0ee;
+    color: #6b7a71;
+}
+.planner-page .calendar-task.is-completed .calendar-task-name {
+    text-decoration: line-through;
+}
+.planner-page .calendar-task-legend {
+    color: #85451a;
+    font-size: 10px;
+    font-weight: 800;
+}
+.planner-page .task-load-status {
+    margin: 0 0 12px;
+    color: #6b7a71;
+    font-size: 12px;
+}
+.planner-page .task-load-status.is-error {
+    color: #b42318;
+}
+.planner-page .calendar-day .calendar-task-list {
+    max-height: 56px;
+    margin-top: 42px;
+    overflow-y: auto;
+}
+.planner-page .week-task-label {
+    min-height: 38px;
+    padding: 8px 4px;
+    border-right: 1px solid #d6e0da;
+    border-bottom: 1px solid #d6e0da;
+    color: #6b7a71;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+.planner-page .week-task-cell {
+    display: flex;
+    min-width: 0;
+    min-height: 38px;
+    max-height: 96px;
+    padding: 3px;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+    border: 1px solid #e4ebe6;
+    border-radius: 6px;
+    background: #f5f7f6;
+}
+.planner-page .week-task-cell .calendar-task-list {
+    max-height: 88px;
+    gap: 3px;
+    overflow-y: auto;
+}
 .calendar-day.other-month {
     background: #f5f7f5;
     color: #9aa6a0;
@@ -368,6 +469,9 @@
     .calendar-day {
         min-height: 65px;
         padding: 4px;
+    }
+    .planner-page .calendar-day .calendar-task-list {
+        margin-top: 48px;
     }
     .calendar-navigation h2 {
         font-size: 15px;
