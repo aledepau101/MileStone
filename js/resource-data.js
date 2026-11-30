@@ -34,7 +34,7 @@ const resources = [
         description: "Help students format citations and bibliographies in APA, MLA, or Chicago Style",
         icon: "file-document",
         tags: ["Formatting", "Citation help"],
-        url: "https://library.charlotte.edu/research-write/get-research-help/research-help",
+        url: "https://library.charlotte.edu/research-write/cite-your-sources",
         featured: false,
     },
     {
