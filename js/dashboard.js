@@ -90,7 +90,9 @@
   function redirectToLogin() {
     try {
       localStorage.removeItem("currentUser");
-    } catch {}
+    } catch {
+      //Nothing to clear.
+    }
     window.location.assign("login.html");
   }
 
