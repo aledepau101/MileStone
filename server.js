@@ -17,6 +17,7 @@ const publicPages = new Set([
   "all-resources.html",
   "thesis-milestones.html",
   "workspace.html",
+  "progress.html",
 ]);
 
 app.get("/", (_request, response) => {
