@@ -52,6 +52,15 @@ const taskInclude = {
   },
 };
 
+async function lockMilestone(tx, milestoneId, thesisProjectId) {
+  const rows = await tx.$queryRawUnsafe(
+    "SELECT id, targetDate, thesisProjectId FROM `Milestone` WHERE id = ? AND thesisProjectId = ? FOR UPDATE",
+    milestoneId,
+    thesisProjectId,
+  );
+  return rows[0] || null;
+}
+
 const toClientTask = (task) => ({
   id: task.id,
   name: task.name,
@@ -93,30 +102,68 @@ function createTasksRouter(prismaClient) {
       }
 
       const prisma = getPrismaClient();
-      const milestone = await prisma.milestone.findFirst({
-        where: {
-          id: input.milestoneId,
-          thesisProject: {
-            is: { userId: getUserId(req) },
-          },
+      const milestoneWhere = {
+        id: input.milestoneId,
+        thesisProject: {
+          is: { userId: getUserId(req) },
         },
-        select: { id: true },
+      };
+      const milestone = await prisma.milestone.findFirst({
+        where: milestoneWhere,
+        select: { id: true, targetDate: true, thesisProjectId: true },
       });
 
       if (!milestone) {
         return res.status(404).json({ error: "Milestone not found." });
       }
 
-      const task = await prisma.task.create({
-        data: {
-          name: input.name,
-          dueDate: input.dueDate,
-          milestoneId: milestone.id,
-        },
-        include: taskInclude,
+      if (input.dueDate > milestone.targetDate) {
+        return res.status(400).json({
+          errors: {
+            dueDate: "Task due date must be on or before the milestone target date.",
+          },
+        });
+      }
+
+      const result = await prisma.$transaction(async (tx) => {
+        const currentMilestone = await lockMilestone(
+          tx,
+          milestone.id,
+          milestone.thesisProjectId
+        );
+
+        if (!currentMilestone) {
+          return { status: "not-found" };
+        }
+        if (input.dueDate > currentMilestone.targetDate) {
+          return { status: "invalid-date" };
+        }
+
+        return {
+          status: "created",
+          task: await tx.task.create({
+            data: {
+              name: input.name,
+              dueDate: input.dueDate,
+              milestoneId: currentMilestone.id,
+            },
+            include: taskInclude,
+          }),
+        };
       });
 
-      res.status(201).json(toClientTask(task));
+      if (result.status === "not-found") {
+        return res.status(404).json({ error: "Milestone not found." });
+      }
+      if (result.status === "invalid-date") {
+        return res.status(400).json({
+          errors: {
+            dueDate: "Task due date must be on or before the milestone target date.",
+          },
+        });
+      }
+
+      res.status(201).json(toClientTask(result.task));
     } catch (error) {
       logAndRespondWithServerError(res, error);
     }
@@ -158,6 +205,23 @@ function createTasksRouter(prismaClient) {
       }
 
       res.json(toClientTask(task));
+    } catch (error) {
+      logAndRespondWithServerError(res, error);
+    }
+  });
+
+  router.delete("/:id", async (req, res) => {
+    try {
+      const result = await getPrismaClient().task.deleteMany({
+        where: {
+          id: req.params.id,
+          ...taskOwnershipFilter(getUserId(req)),
+        },
+      });
+      if (!result.count) {
+        return res.status(404).json({ error: "Task not found." });
+      }
+      res.status(204).end();
     } catch (error) {
       logAndRespondWithServerError(res, error);
     }

@@ -25,12 +25,14 @@ function createFakeDatabase() {
       name: "Research Proposal",
       targetDate: "2026-12-15",
       ownerId: "user-a",
+      thesisProjectId: "project-a",
     },
     {
       id: "milestone-b",
       name: "Literature Review",
       targetDate: "2026-12-20",
       ownerId: "user-b",
+      thesisProjectId: "project-b",
     },
   ];
   const tasks = [
@@ -70,12 +72,17 @@ function createFakeDatabase() {
     if (where.id && task.id !== where.id) {
       return false;
     }
+    if (where.milestoneId && task.milestoneId !== where.milestoneId) {
+      return false;
+    }
+
+    if (where.dueDate && where.dueDate.gt && task.dueDate <= where.dueDate.gt) {
+      return false;
+    }
 
     const requestedUserId = getRequestedUserId(where);
-    return Boolean(
-      requestedUserId &&
-      getMilestoneOwner(task.milestoneId) === requestedUserId
-    );
+    return !requestedUserId ||
+      getMilestoneOwner(task.milestoneId) === requestedUserId;
   }
 
   function includeMilestone(task) {
@@ -101,7 +108,13 @@ function createFakeDatabase() {
         const milestone = milestones.find(
           (item) => item.id === args.where.id && item.ownerId === userId
         );
-        return milestone ? { id: milestone.id } : null;
+        return milestone
+          ? {
+            id: milestone.id,
+            targetDate: milestone.targetDate,
+            thesisProjectId: milestone.thesisProjectId,
+          }
+          : null;
       },
     },
     task: {
@@ -113,7 +126,12 @@ function createFakeDatabase() {
             first.dueDate.localeCompare(second.dueDate) ||
             first.id.localeCompare(second.id)
           )
-          .map(includeMilestone);
+          .map((task) => args.select
+            ? {
+              name: task.name,
+              dueDate: task.dueDate,
+            }
+            : includeMilestone(task));
       },
       create: async (args) => {
         calls.push({ operation: "task.create", args });
@@ -140,7 +158,39 @@ function createFakeDatabase() {
         const task = tasks.find((item) => matchesTaskWhere(item, args.where));
         return task ? includeMilestone(task) : null;
       },
+      deleteMany: async (args) => {
+        calls.push({ operation: "task.deleteMany", args });
+        const index = tasks.findIndex((task) => matchesTaskWhere(task, args.where));
+        if (index < 0) {
+          return { count: 0 };
+        }
+        tasks.splice(index, 1);
+        return { count: 1 };
+      },
     },
+  };
+
+  prisma.$transaction = async (callback) => {
+    calls.push({ operation: "$transaction" });
+    return callback(prisma);
+  };
+  prisma.$queryRawUnsafe = async (query, ...values) => {
+    calls.push({ operation: "$queryRawUnsafe", query, values });
+    if (query.includes("FROM `Milestone`")) {
+      const milestone = milestones.find(
+        (item) =>
+          item.id === values[0] &&
+          item.thesisProjectId === values[1]
+      );
+      return milestone
+        ? [{
+          id: milestone.id,
+          targetDate: milestone.targetDate,
+          thesisProjectId: milestone.thesisProjectId,
+        }]
+        : [];
+    }
+    return [];
   };
 
   return { calls, milestones, prisma, tasks };
@@ -373,4 +423,104 @@ test("scopes task reads and updates to the authenticated user's milestones", asy
     fakeDatabase.calls.some((call) => call.operation === "task.create"),
     false
   );
+});
+
+test("rejects a task due after its milestone target date", async () => {
+  const response = await send("/api/tasks", "user-a", "POST", {
+    name: "Late task",
+    dueDate: "2026-12-16",
+    milestoneId: "milestone-a",
+  });
+
+  assert.equal(response.status, 400);
+  assert.match((await response.json()).errors.dueDate, /on or before/i);
+  assert.equal(
+    fakeDatabase.calls.some((call) => call.operation === "task.create"),
+    false
+  );
+});
+
+test("accepts a task due on its milestone target date", async () => {
+  const response = await send("/api/tasks", "user-a", "POST", {
+    name: "Due on target",
+    dueDate: "2026-12-15",
+    milestoneId: "milestone-a",
+  });
+
+  assert.equal(response.status, 201);
+  assert.equal((await response.json()).dueDate, "2026-12-15");
+  const lock = fakeDatabase.calls.find(
+    (call) => call.operation === "$queryRawUnsafe"
+  );
+  assert.match(lock.query, /WHERE id = \? AND thesisProjectId = \? FOR UPDATE/);
+  assert.deepEqual(lock.values, ["milestone-a", "project-a"]);
+});
+
+test("accepts a task due before its milestone target date", async () => {
+  const response = await send("/api/tasks", "user-a", "POST", {
+    name: "Due before target",
+    dueDate: "2026-12-14",
+    milestoneId: "milestone-a",
+  });
+
+  assert.equal(response.status, 201);
+  assert.equal((await response.json()).dueDate, "2026-12-14");
+});
+
+test("rechecks the milestone date after acquiring its transaction lock", async () => {
+  const originalTransaction = fakeDatabase.prisma.$transaction;
+  fakeDatabase.prisma.$transaction = async (callback) => {
+    fakeDatabase.milestones[0].targetDate = "2026-12-12";
+    return originalTransaction(callback);
+  };
+
+  const response = await send("/api/tasks", "user-a", "POST", {
+    name: "Date changed concurrently",
+    dueDate: "2026-12-13",
+    milestoneId: "milestone-a",
+  });
+
+  assert.equal(response.status, 400);
+  assert.match((await response.json()).errors.dueDate, /on or before/i);
+  assert.equal(
+    fakeDatabase.calls.some((call) => call.operation === "task.create"),
+    false
+  );
+});
+
+test("deletes an owned task using the ownership-scoped query", async () => {
+  const response = await send("/api/tasks/task-a", "user-a", "DELETE");
+
+  assert.equal(response.status, 204);
+  assert.equal(fakeDatabase.tasks.some((task) => task.id === "task-a"), false);
+  const deletion = fakeDatabase.calls.find(
+    (call) => call.operation === "task.deleteMany"
+  );
+  assert.deepEqual(deletion.args.where, {
+    id: "task-a",
+    milestone: {
+      is: { thesisProject: { is: { userId: "user-a" } } },
+    },
+  });
+});
+
+test("returns 404 when deleting a nonexistent task", async () => {
+  const response = await send("/api/tasks/missing-task", "user-a", "DELETE");
+
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), { error: "Task not found." });
+});
+
+test("prevents deleting another user's task", async () => {
+  const response = await send("/api/tasks/task-b", "user-a", "DELETE");
+
+  assert.equal(response.status, 404);
+  assert.ok(fakeDatabase.tasks.some((task) => task.id === "task-b"));
+});
+
+test("rejects unauthenticated task deletion before database access", async () => {
+  const response = await send("/api/tasks/task-a", null, "DELETE");
+
+  assert.equal(response.status, 401);
+  assert.equal(fakeDatabase.calls.length, 0);
 });

@@ -438,7 +438,8 @@
 
 .thesis-page .thesis-task-toggle,
 .thesis-page .thesis-task-add-button,
-.thesis-page .thesis-task-retry {
+.thesis-page .thesis-task-retry,
+.thesis-page .thesis-task-delete-button {
     min-width: 0;
     margin: 0;
     padding: 8px 12px;
@@ -461,15 +462,25 @@
     margin: 0 14px 10px;
 }
 
+.thesis-page .thesis-task-delete-button {
+    border-color: #e2a39b;
+    color: #b42318;
+}
+
 .thesis-page .thesis-task-toggle:hover,
 .thesis-page .thesis-task-add-button:hover,
 .thesis-page .thesis-task-retry:hover {
     background: #f0f7f3;
 }
 
+.thesis-page .thesis-task-delete-button:hover {
+    background: #fff6f5;
+}
+
 .thesis-page .thesis-task-toggle:disabled,
 .thesis-page .thesis-task-add-button:disabled,
-.thesis-page .thesis-task-retry:disabled {
+.thesis-page .thesis-task-retry:disabled,
+.thesis-page .thesis-task-delete-button:disabled {
     opacity: 0.58;
     cursor: not-allowed;
 }
@@ -523,6 +534,15 @@
     grid-column: 1 / -1;
 }
 
+.milestone-edit-error p {
+    margin: 0;
+}
+
+.milestone-edit-error ul {
+    margin: 5px 0 0;
+    padding-left: 18px;
+}
+
 .thesis-task-field .thesis-task-error {
     padding: 0;
 }
@@ -536,7 +556,7 @@
 
 .thesis-task-row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) minmax(125px, 190px) auto;
+    grid-template-columns: auto minmax(0, 1fr) minmax(125px, 190px) auto auto;
     align-items: center;
     gap: 14px;
     min-width: 0;
@@ -743,6 +763,11 @@
     .thesis-task-completed {
         grid-column: 3;
         grid-row: 2;
+    }
+
+    .thesis-task-delete-button {
+        grid-column: 3;
+        grid-row: 1;
     }
 }
 

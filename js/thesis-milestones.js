@@ -35,6 +35,7 @@ const addingTaskMilestoneIds = new Set();
 const submittingTaskMilestoneIds = new Set();
 const savingMilestoneIds = new Set();
 const updatingTaskIds = new Set();
+const deletingTaskIds = new Set();
 const taskErrors = new Map();
 const taskFormStates = new Map();
 
@@ -158,7 +159,7 @@ function createTaskRow(task) {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = task.completed;
-    checkbox.disabled = updatingTaskIds.has(task.id);
+    checkbox.disabled = updatingTaskIds.has(task.id) || deletingTaskIds.has(task.id);
     checkbox.className = "thesis-task-checkbox";
     checkbox.setAttribute(
         "aria-label",
@@ -182,6 +183,41 @@ function createTaskRow(task) {
         row.appendChild(completedLabel);
     }
 
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "thesis-task-delete-button";
+    deleteButton.textContent = deletingTaskIds.has(task.id) ? "Deleting..." : "Delete";
+    deleteButton.disabled = deletingTaskIds.has(task.id) || updatingTaskIds.has(task.id);
+    deleteButton.setAttribute("aria-label", `Delete task ${task.name}`);
+    deleteButton.addEventListener("click", async () => {
+        if (deletingTaskIds.has(task.id) || updatingTaskIds.has(task.id)) {
+            return;
+        }
+        if (!window.confirm(`Delete "${task.name}"?`)) {
+            return;
+        }
+
+        deletingTaskIds.add(task.id);
+        taskErrors.delete(task.id);
+        renderMilestones();
+        try {
+            await thesisApi(`/api/tasks/${encodeURIComponent(task.id)}`, {
+                method: "DELETE",
+            });
+            tasks = tasks.filter((currentTask) => currentTask.id !== task.id);
+            taskErrors.delete(task.id);
+        } catch (error) {
+            taskErrors.set(
+                task.id,
+                error instanceof Error ? error.message : "Unable to delete task."
+            );
+        } finally {
+            deletingTaskIds.delete(task.id);
+            renderMilestones();
+        }
+    });
+    row.appendChild(deleteButton);
+
     const errorMessage = taskErrors.get(task.id);
     if (errorMessage) {
         const error = document.createElement("p");
@@ -192,7 +228,7 @@ function createTaskRow(task) {
     }
 
     checkbox.addEventListener("change", async () => {
-        if (updatingTaskIds.has(task.id)) {
+        if (updatingTaskIds.has(task.id) || deletingTaskIds.has(task.id)) {
             checkbox.checked = task.completed;
             return;
         }
@@ -284,6 +320,7 @@ function createTaskForm(milestone) {
     dateInput.type = "date";
     dateInput.name = "dueDate";
     dateInput.required = true;
+    dateInput.max = milestone.targetDate;
     dateInput.value = state.dueDate;
     dateInput.disabled = tasksLoading || isSubmitting;
     const dateError = document.createElement("p");
@@ -357,9 +394,11 @@ function createTaskForm(milestone) {
             : Array.from(name).length > 200
                 ? "Task name must be 200 characters or fewer."
                 : "";
-        const dueDateErrorMessage = plannerLogic.isValidDateKey(dueDate)
-            ? ""
-            : "Enter a valid due date.";
+        const dueDateErrorMessage = !plannerLogic.isValidDateKey(dueDate)
+            ? "Enter a valid due date."
+            : dueDate > milestone.targetDate
+                ? "Due date must be on or before the milestone target date."
+                : "";
         state.nameError = nameErrorMessage;
         state.dueDateError = dueDateErrorMessage;
         setFieldError(nameInput, nameError, nameErrorMessage);
@@ -527,6 +566,7 @@ function createMilestoneRow(milestone) {
                 nameError: "",
                 targetDateError: "",
                 formError: "",
+                conflicts: [],
             };
         }
         const draft = editingMilestoneDraft;
@@ -592,11 +632,24 @@ function createMilestoneRow(milestone) {
         cancelButton.disabled = isSaving;
         actions.append(saveButton, cancelButton);
 
-        const editError = document.createElement("p");
+        const editError = document.createElement("div");
         editError.className = "thesis-field-error milestone-edit-error";
         editError.setAttribute("role", "alert");
-        editError.textContent = draft.formError;
-        editError.hidden = !draft.formError;
+        if (draft.formError) {
+            const message = document.createElement("p");
+            message.textContent = draft.formError;
+            editError.appendChild(message);
+        }
+        if (draft.conflicts && draft.conflicts.length) {
+            const conflicts = document.createElement("ul");
+            draft.conflicts.forEach((task) => {
+                const item = document.createElement("li");
+                item.textContent = `${task.name} — ${formatDate(task.dueDate)}`;
+                conflicts.appendChild(item);
+            });
+            editError.appendChild(conflicts);
+        }
+        editError.hidden = !draft.formError && !(draft.conflicts && draft.conflicts.length);
         form.append(nameField, dateField, actions, editError);
 
         nameInput.addEventListener("input", () => {
@@ -627,9 +680,10 @@ function createMilestoneRow(milestone) {
             draft.nameError = name ? "" : "Milestone name is required.";
             draft.targetDateError = targetDate ? "" : "Target date is required.";
             draft.formError = "";
+            draft.conflicts = [];
             setFieldError(nameInput, nameError, draft.nameError);
             setFieldError(dateInput, dateError, draft.targetDateError);
-            editError.textContent = "";
+            editError.replaceChildren();
             editError.hidden = true;
             if (draft.nameError || draft.targetDateError) {
                 return;
@@ -653,6 +707,7 @@ function createMilestoneRow(milestone) {
                 const errors = error instanceof ApiError ? error.errors : {};
                 draft.nameError = errors.name || "";
                 draft.targetDateError = errors.targetDate || "";
+                draft.conflicts = error instanceof ApiError ? error.conflicts : [];
                 const hasFieldError = Boolean(draft.nameError || draft.targetDateError);
                 draft.formError = !hasFieldError
                     ? error instanceof Error
@@ -744,6 +799,7 @@ function createMilestoneRow(milestone) {
             nameError: "",
             targetDateError: "",
             formError: "",
+            conflicts: [],
         };
         milestoneListError.textContent = "";
         milestoneListError.hidden = true;
