@@ -587,32 +587,35 @@ router.post("/items/upload", getUploadMiddleware, async (req, res) => {
     }
 
     const userId = req.user.id;
-    const item = await prisma.$transaction(async (tx) => {
-      await lockWorkspaceUser(tx, userId);
-      const folder = await getOwnedFolder(tx, userId, folderId);
-      await assertNameAvailable(tx, folder.id, fileName, {});
-      const currentUsage = await tx.workspaceItem.aggregate({
-        where: {
-          kind: "upload",
-          folder: { is: { userId } },
-        },
-        _sum: { size: true },
-      });
-      const usedBytes = currentUsage._sum.size || 0;
-      if (usedBytes + req.file.size > USER_FILE_QUOTA) {
-        throw new WorkspaceError(409, "Your 50 MiB workspace file quota would be exceeded.");
-      }
-      return tx.workspaceItem.create({
-        data: {
-          folderId: folder.id,
-          kind: "upload",
-          name: fileName,
-          mimeType,
-          size: req.file.size,
-          fileData: req.file.buffer,
-        },
-      });
-    });
+    const item = await prisma.$transaction(
+      async (tx) => {
+        await lockWorkspaceUser(tx, userId);
+        const folder = await getOwnedFolder(tx, userId, folderId);
+        await assertNameAvailable(tx, folder.id, fileName, {});
+        const currentUsage = await tx.workspaceItem.aggregate({
+          where: {
+            kind: "upload",
+            folder: { is: { userId } },
+          },
+          _sum: { size: true },
+        });
+        const usedBytes = currentUsage._sum.size || 0;
+        if (usedBytes + req.file.size > USER_FILE_QUOTA) {
+          throw new WorkspaceError(409, "Your 50 MiB workspace file quota would be exceeded.");
+        }
+        return tx.workspaceItem.create({
+          data: {
+            folderId: folder.id,
+            kind: "upload",
+            name: fileName,
+            mimeType,
+            size: req.file.size,
+            fileData: req.file.buffer,
+          },
+        });
+      },
+      { maxWait: 10000, timeout: 20000 },
+    );
     res.status(201).json(toClientItem(item));
   } catch (error) {
     respondWithError(res, error, "upload file");
