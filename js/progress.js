@@ -144,6 +144,8 @@ function showLoadError(error) {
     progressEmpty.hidden = true;
     milestoneTimelineEmpty.hidden = true;
     milestoneTimeline.replaceChildren();
+    progressStatusBadge.textContent = "Unavailable";
+    progressStatusBadge.dataset.status = "unavailable";
     progressError.textContent = error instanceof Error
         ? error.message
         : "Unable to load progress.";
@@ -283,8 +285,7 @@ function renderProgress() {
         ? "behind"
         : "on-track";
     progressSummary.textContent =
-        `You've completed ${summary.completedTasks} of ${summary.totalTasks} tasks. ` +
-        `${summary.completedMilestones} of ${summary.totalMilestones} milestones done.`;
+        `You're ${summary.percentage}% through your current term goals.`;
     milestonesDone.textContent = String(summary.completedMilestones);
     milestonesTotal.textContent = String(summary.totalMilestones);
     nextDeadline.textContent = summary.nextDeadline
