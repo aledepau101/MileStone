@@ -392,8 +392,13 @@
     list-style: none;
 }
 
+.progress-page .progress-task-list[hidden] {
+    display: none;
+}
+
 .progress-page .progress-task-item {
     display: flex;
+    flex-wrap: wrap;
     min-width: 0;
     align-items: center;
     justify-content: space-between;
@@ -437,6 +442,13 @@
 .progress-page .progress-task-empty {
     margin: 0 0 10px;
     color: #6b7a71;
+    font-size: 12px;
+}
+
+.progress-page .progress-task-error {
+    flex: 1 0 100%;
+    margin: 0;
+    color: #b42318;
     font-size: 12px;
 }
 

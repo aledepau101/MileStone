@@ -10,6 +10,7 @@
         <link rel="stylesheet" href="css/schedule-planner.css">
         <link rel="stylesheet" href="css/progress.css">
         <script src="js/progress-logic.js" defer></script>
+        <script src="js/progress.js" defer></script>
         <script src="js/logout.js" defer></script>
     </head>
     <body class="planner-page progress-page">
@@ -163,7 +164,7 @@
                     <div class="progress-milestone-heading">
                         <div class="progress-milestone-copy">
                             <h3 data-milestone-name></h3>
-                            <time class="progress-milestone-date" data-milestone-date></time>
+                            <span class="progress-milestone-date" data-milestone-date></span>
                         </div>
                         <span class="progress-milestone-status" data-milestone-status></span>
                     </div>
@@ -187,7 +188,7 @@
                     <input type="checkbox" data-task-completion>
                     <span data-task-name></span>
                 </label>
-                <time class="progress-task-date" data-task-due-date></time>
+                <span class="progress-task-date" data-task-due-date></span>
             </li>
         </template>
     </body>
