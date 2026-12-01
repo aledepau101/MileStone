@@ -183,6 +183,43 @@
     color: var(--dash-muted);
 }
 
+/* Final deadline */
+.dash-deadline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    max-width: 1100px;
+    margin-top: 28px;
+    padding: 18px 28px;
+    border-radius: 20px;
+    background: var(--dash-mint-50);
+    color: var(--dash-green-800);
+}
+
+.dash-deadline h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.dash-deadline-date {
+    margin: 2px 0 0;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.dash-deadline-detail {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.dash-deadline.is-overdue .dash-deadline-detail {
+    color: #8a2d1f;
+}
+
 /* Timeline */
 .dash-timeline {
     --d: 260px;

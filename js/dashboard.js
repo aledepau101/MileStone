@@ -24,6 +24,10 @@
     empty: byId("dash-empty"),
     searchForm: byId("dash-search-form"),
     searchInput: byId("dash-search"),
+    deadline: byId("dash-deadline"),
+    deadlineDate: byId("dash-deadline-date"),
+    deadlineDetail: byId("dash-deadline-detail"),
+    deadlineLink: byId("dash-deadline-link"),
     prevCard: byId("dash-prev-card"),
     prevName: byId("dash-prev-name"),
     prevDate: byId("dash-prev-date"),
@@ -82,6 +86,17 @@
     els.progressDetail.textContent = `${progress.done} of ${progress.total} milestones reached`;
   }
 
+  function renderDeadline(finalDeadline) {
+    const info = logic.describeDeadline(finalDeadline, todayKey);
+    els.deadline.hidden = false;
+    els.deadline.classList.toggle("is-overdue", Boolean(info && info.overdue));
+    els.deadlineDate.textContent = info ? info.date : "Not set yet";
+    els.deadlineDetail.textContent = info
+      ? info.detail
+      : "Set a final deadline to see how long you have.";
+    els.deadlineLink.hidden = Boolean(info);
+  }
+
   function showStatus(message) {
     els.status.textContent = message;
     els.status.hidden = !message;
@@ -96,7 +111,7 @@
     window.location.assign("login.html");
   }
 
-  async function loadMilestones() {
+  async function loadThesis() {
     const response = await fetch("/api/thesis", { credentials: "same-origin" });
 
     if (response.status === 401) {
@@ -108,7 +123,10 @@
     }
 
     const data = await response.json().catch(() => ({}));
-    return logic.sortMilestones(data.milestones);
+    return {
+      milestones: logic.sortMilestones(data.milestones),
+      finalDeadline: data.finalDeadline,
+    };
   }
 
   function move(delta) {
@@ -127,14 +145,15 @@
 
   (async () => {
     try {
-      const loaded = await loadMilestones();
-      if (loaded === null) {
+      const thesis = await loadThesis();
+      if (thesis === null) {
         showStatus("Redirecting to log in...");
         return;
       }
 
-      milestones = loaded;
+      milestones = thesis.milestones;
       showStatus("");
+      renderDeadline(thesis.finalDeadline);
 
       if (logic.getDashboardState(milestones) === "empty") {
         els.empty.hidden = false;

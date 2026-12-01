@@ -6,6 +6,7 @@ const {
   getDaysUntil,
   getProgress,
   getTimelineWindow,
+  describeDeadline,
   describeMilestone,
   formatDateKey,
   getTodayKey,
@@ -131,4 +132,29 @@ test("progress counts milestones whose date has passed", () => {
 
 test("progress is 0 with no milestones", () => {
   assert.deepEqual(getProgress([], "2026-11-30"), { done: 0, total: 0, percent: 0 });
+});
+
+test("describes the final deadline with days left", () => {
+  assert.deepEqual(describeDeadline("2027-03-15", "2026-12-01"), {
+    date: "Mar 15, 2027",
+    detail: "104 days left",
+    overdue: false,
+  });
+  assert.equal(describeDeadline("2026-12-02", "2026-12-01").detail, "1 day left");
+  assert.equal(describeDeadline("2026-12-01", "2026-12-01").detail, "Due today");
+});
+
+test("flags a final deadline that has passed", () => {
+  assert.deepEqual(describeDeadline("2026-11-30", "2026-12-01"), {
+    date: "Nov 30, 2026",
+    detail: "Passed 1 day ago",
+    overdue: true,
+  });
+  assert.equal(describeDeadline("2026-11-20", "2026-12-01").detail, "Passed 11 days ago");
+});
+
+test("no final deadline when it is missing or invalid", () => {
+  assert.equal(describeDeadline(null, "2026-12-01"), null);
+  assert.equal(describeDeadline(undefined, "2026-12-01"), null);
+  assert.equal(describeDeadline("soon", "2026-12-01"), null);
 });

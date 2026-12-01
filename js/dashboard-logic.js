@@ -103,6 +103,23 @@
     return `Was due ${date}, ${-days} days ago.`;
   }
 
+  // Date and "days left" text for the final thesis deadline, or null if it isn't set.
+  function describeDeadline(finalDeadline, todayKey) {
+    if (!isDateKey(finalDeadline)) {
+      return null;
+    }
+
+    const days = getDaysUntil(finalDeadline, todayKey);
+    let detail;
+    if (days === 0) detail = "Due today";
+    else if (days === 1) detail = "1 day left";
+    else if (days > 1) detail = `${days} days left`;
+    else if (days === -1) detail = "Passed 1 day ago";
+    else detail = `Passed ${-days} days ago`;
+
+    return { date: formatDateKey(finalDeadline), detail, overdue: days < 0 };
+  }
+
   // PLACEHOLDER: progress is milestones whose date has passed out of all milestones.
   // Swap this for completed tasks out of total tasks once the Tasks feature (#7) is on main.
   function getProgress(milestones, todayKey) {
@@ -122,6 +139,7 @@
     getDaysUntil,
     formatDateKey,
     describeMilestone,
+    describeDeadline,
     getProgress,
   };
 
