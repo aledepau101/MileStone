@@ -103,6 +103,15 @@
     return `Was due ${date}, ${-days} days ago.`;
   }
 
+  // "Current: <name>" for the real current milestone. While browsing with the arrows
+  // it says "Earlier" or "Upcoming" instead so the label stays accurate.
+  function getCurrentHeading(milestone, viewIndex, currentIndex) {
+    let label = "Current";
+    if (viewIndex < currentIndex) label = "Earlier";
+    else if (viewIndex > currentIndex) label = "Upcoming";
+    return `${label}: ${milestone.name}`;
+  }
+
   // Date and "days left" text for the final thesis deadline, or null if it isn't set.
   function describeDeadline(finalDeadline, todayKey) {
     if (!isDateKey(finalDeadline)) {
@@ -140,6 +149,7 @@
     formatDateKey,
     describeMilestone,
     describeDeadline,
+    getCurrentHeading,
     getProgress,
   };
 

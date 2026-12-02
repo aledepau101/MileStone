@@ -32,8 +32,7 @@
 }
 
 .dash-page a:focus-visible,
-.dash-page button:focus-visible,
-.dash-page input:focus-visible {
+.dash-page button:focus-visible {
     outline: 3px solid #f2b84b;
     outline-offset: 2px;
 }
@@ -145,37 +144,6 @@
     margin: 4px 0 26px;
     color: var(--dash-muted);
     font-size: 16px;
-}
-
-.dash-search {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    max-width: 1100px;
-    padding: 0 18px;
-    border: 1.5px solid #5c6b63;
-    border-radius: 16px;
-    color: #5c6b63;
-}
-
-.dash-search input {
-    flex: 1;
-    min-width: 0;
-    height: 54px;
-    border: 0;
-    background: transparent;
-    color: var(--dash-ink);
-    font: inherit;
-    font-size: 16px;
-}
-
-.dash-search input:focus-visible {
-    outline: none;
-}
-
-.dash-search:focus-within {
-    outline: 3px solid #f2b84b;
-    outline-offset: 2px;
 }
 
 .dash-status {
@@ -346,6 +314,7 @@
     margin: 0 0 4px;
     font-size: 28px;
     font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .dash-current p {

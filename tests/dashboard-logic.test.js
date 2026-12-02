@@ -8,6 +8,7 @@ const {
   getTimelineWindow,
   describeDeadline,
   describeMilestone,
+  getCurrentHeading,
   formatDateKey,
   getTodayKey,
   moveIndex,
@@ -157,4 +158,13 @@ test("no final deadline when it is missing or invalid", () => {
   assert.equal(describeDeadline(null, "2026-12-01"), null);
   assert.equal(describeDeadline(undefined, "2026-12-01"), null);
   assert.equal(describeDeadline("soon", "2026-12-01"), null);
+});
+
+test("current heading includes the milestone name", () => {
+  assert.equal(getCurrentHeading(milestones[2], 2, 2), "Current: Revise for advisor notes");
+});
+
+test("heading says Earlier or Upcoming while browsing away from the current milestone", () => {
+  assert.equal(getCurrentHeading(milestones[1], 1, 2), "Earlier: Literature review");
+  assert.equal(getCurrentHeading(milestones[3], 3, 2), "Upcoming: Research more sources");
 });

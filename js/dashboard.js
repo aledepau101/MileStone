@@ -6,8 +6,6 @@
     throw new Error("The dashboard requires dashboard-logic.js to load first.");
   }
 
-  // TODO: point this at the Resource page once its file name is final (#11).
-  const RESOURCE_PAGE = "resource-support.html";
   const MILESTONES_PAGE = "thesis-milestones.html";
 
   const byId = (id) => {
@@ -22,8 +20,6 @@
     status: byId("dash-status"),
     ready: byId("dash-ready"),
     empty: byId("dash-empty"),
-    searchForm: byId("dash-search-form"),
-    searchInput: byId("dash-search"),
     deadline: byId("dash-deadline"),
     deadlineDate: byId("dash-deadline-date"),
     deadlineDetail: byId("dash-deadline-detail"),
@@ -71,9 +67,7 @@
     els.diamondText.textContent = view.current.name;
     els.diamondText.title = view.current.name;
 
-    // Heading is "Current" for the real current milestone, and says what it is while browsing.
-    els.currentHeading.textContent =
-      viewIndex === currentIndex ? "Current" : viewIndex < currentIndex ? "Earlier" : "Upcoming";
+    els.currentHeading.textContent = logic.getCurrentHeading(view.current, viewIndex, currentIndex);
     els.currentText.textContent = logic.describeMilestone(view.current, todayKey);
     els.currentLink.href = `${MILESTONES_PAGE}?milestone=${encodeURIComponent(view.current.id)}`;
   }
@@ -136,12 +130,6 @@
 
   els.prevButton.addEventListener("click", () => move(-1));
   els.nextButton.addEventListener("click", () => move(1));
-
-  els.searchForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const query = els.searchInput.value.trim();
-    window.location.assign(RESOURCE_PAGE + (query ? `?q=${encodeURIComponent(query)}` : ""));
-  });
 
   (async () => {
     try {
