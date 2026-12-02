@@ -228,6 +228,7 @@ function renderMilestone(milestone) {
     const date = item.querySelector("[data-milestone-date]");
     const status = item.querySelector("[data-milestone-status]");
     const completionCheckbox = item.querySelector("[data-milestone-completion]");
+    const completionHelp = item.querySelector("[data-milestone-completion-help]");
     const milestoneError = item.querySelector("[data-milestone-error]");
     const details = item.querySelector(".progress-task-details");
     const taskCount = item.querySelector("[data-task-count]");
@@ -254,12 +255,21 @@ function renderMilestone(milestone) {
     const hasPendingTaskUpdate = milestoneTasks.some((task) =>
         pendingTaskIds.has(task.id)
     );
+    const hasPendingCompletionRequest = pendingMilestoneIds.has(milestone.id) ||
+        hasPendingTaskUpdate;
+    const completionUnavailable = hasPendingCompletionRequest ||
+        staleMilestoneIds.has(milestone.id);
     completionCheckbox.checked = completionState.checked;
     completionCheckbox.indeterminate = completionState.indeterminate;
     completionCheckbox.disabled = completionState.disabled ||
-        pendingMilestoneIds.has(milestone.id) ||
-        hasPendingTaskUpdate ||
-        staleMilestoneIds.has(milestone.id);
+        completionUnavailable;
+    completionHelp.hidden = !completionState.disabled || completionUnavailable;
+    if (completionHelp.hidden) {
+        completionCheckbox.removeAttribute("aria-describedby");
+    } else {
+        completionHelp.id = `milestone-completion-help-${encodeURIComponent(milestone.id)}`;
+        completionCheckbox.setAttribute("aria-describedby", completionHelp.id);
+    }
     completionCheckbox.setAttribute(
         "aria-label",
         `${completionState.checked

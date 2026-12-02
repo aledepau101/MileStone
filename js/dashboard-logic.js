@@ -129,13 +129,12 @@
     return { date: formatDateKey(finalDeadline), detail, overdue: days < 0 };
   }
 
-  // PLACEHOLDER: progress is milestones whose date has passed out of all milestones.
-  // Swap this for completed tasks out of total tasks once the Tasks feature (#7) is on main.
-  function getProgress(milestones, todayKey) {
-    const total = milestones.length;
-    const done = milestones.filter((milestone) => milestone.targetDate < todayKey).length;
-    const percent = total ? Math.round((done / total) * 100) : 0;
-    return { done, total, percent };
+  function getProgress(milestones, tasks, todayKey) {
+    if (!root.progressLogic || typeof root.progressLogic.calculateProgress !== "function") {
+      throw new Error("Dashboard progress requires progress-logic.js to load first.");
+    }
+
+    return root.progressLogic.calculateProgress(milestones, tasks, todayKey);
   }
 
   const api = {
