@@ -1,2 +1,153 @@
-<a href="schedule-planner.html">Open Schedule Planner</a>
-<a href="thesis-milestones.html">Open Thesis Milestones</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | MileStone</title>
+
+    <link rel="stylesheet" href="css/dashboard.css">
+    <!-- Quick Tasks (#7): add its stylesheet link here. -->
+
+    <script src="js/dashboard-logic.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+    <script src="js/logout.js" defer></script>
+</head>
+<body class="dash-page">
+
+    <header class="dash-header">
+        <a href="dashboard.html" class="dash-brand">MileStone</a>
+
+        <div class="dash-header-actions">
+            <span class="dash-bell" role="img" aria-label="Notifications">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                    <path d="M10 21h4"/>
+                </svg>
+            </span>
+
+            <button type="button" class="dash-avatar" data-logout aria-label="Log out" title="Log out">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <div class="dash-layout">
+        <aside class="dash-sidebar">
+            <nav aria-label="Main navigation">
+                <a href="dashboard.html" class="active" aria-current="page">
+                    <span class="dash-nav-icon" aria-hidden="true">&#8962;</span>
+                    Dashboard
+                </a>
+                <a href="schedule-planner.html">
+                    <span class="dash-nav-icon" aria-hidden="true">&#128197;</span>
+                    Schedule Planner
+                </a>
+                <a href="#">
+                    <span class="dash-nav-icon" aria-hidden="true">&#128193;</span>
+                    Workspace
+                </a>
+                <a href="#">
+                    <span class="dash-nav-icon" aria-hidden="true">&#9638;</span>
+                    Progress
+                </a>
+                <a href="#">
+                    <span class="dash-nav-icon" aria-hidden="true">&#10003;</span>
+                    Plagiarism Checker
+                </a>
+                <a href="#">
+                    <span class="dash-nav-icon" aria-hidden="true">&#9633;</span>
+                    Advisor Feedback
+                </a>
+                <a href="#">
+                    <span class="dash-nav-icon" aria-hidden="true">&#128214;</span>
+                    Resource Support
+                </a>
+            </nav>
+        </aside>
+
+        <main class="dash-main">
+            <h1>Dashboard</h1>
+            <p class="dash-subtitle">Check on your milestones.</p>
+
+
+            <p class="dash-status" id="dash-status" role="status">Loading your milestones...</p>
+
+            <section class="dash-deadline" id="dash-deadline" hidden aria-labelledby="dash-deadline-label">
+                <div>
+                    <h2 id="dash-deadline-label">Final thesis deadline</h2>
+                    <p class="dash-deadline-date" id="dash-deadline-date"></p>
+                </div>
+                <p class="dash-deadline-detail" id="dash-deadline-detail"></p>
+                <a class="dash-more" id="dash-deadline-link" href="thesis-milestones.html" hidden>Set your final deadline</a>
+            </section>
+
+            <section id="dash-ready" hidden>
+                <div class="dash-timeline" id="dash-timeline">
+                    <div class="dash-slot">
+                        <div class="dash-side-card" id="dash-prev-card">
+                            <span class="dash-card-name" id="dash-prev-name"></span>
+                            <span class="dash-card-date" id="dash-prev-date"></span>
+                        </div>
+                        <button type="button" class="dash-arrow" id="dash-prev-btn" aria-label="Previous milestone">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="dash-diamond" aria-live="polite">
+                        <span class="dash-diamond-text" id="dash-diamond-text"></span>
+                    </div>
+
+                    <div class="dash-slot">
+                        <div class="dash-side-card" id="dash-next-card">
+                            <span class="dash-card-name" id="dash-next-name"></span>
+                            <span class="dash-card-date" id="dash-next-date"></span>
+                        </div>
+                        <button type="button" class="dash-arrow" id="dash-next-btn" aria-label="Next milestone">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <section class="dash-current" aria-labelledby="dash-current-heading">
+                    <h2 id="dash-current-heading">Current</h2>
+                    <p id="dash-current-text"></p>
+                    <a class="dash-more" id="dash-current-link" href="thesis-milestones.html">Click me to see more &rarr;</a>
+                </section>
+
+                <section class="dash-progress" aria-labelledby="dash-progress-title">
+                    <div class="dash-progress-head">
+                        <h2 id="dash-progress-title">Thesis progress</h2>
+                        <span id="dash-progress-percent">0%</span>
+                    </div>
+                    <div class="dash-progress-track" id="dash-progress-track" role="progressbar"
+                        aria-labelledby="dash-progress-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div class="dash-progress-fill" id="dash-progress-fill"></div>
+                    </div>
+                    <p class="dash-progress-detail" id="dash-progress-detail"></p>
+                </section>
+
+                <!-- Quick Tasks (#7): add its mount element here. -->
+            </section>
+
+            <section class="dash-empty" id="dash-empty" hidden aria-labelledby="dash-empty-heading">
+                <h2 id="dash-empty-heading">No milestones yet</h2>
+                <p>Add your thesis milestones to see your timeline and progress here.</p>
+                <a class="dash-more" href="thesis-milestones.html">Set up your milestones &rarr;</a>
+            </section>
+        </main>
+    </div>
+
+    <!-- Quick Tasks (#7): add its script tag here. -->
+</body>
+</html>
