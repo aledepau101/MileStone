@@ -308,6 +308,35 @@
     gap: 14px;
 }
 
+.progress-page .progress-milestone-actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+.progress-page .progress-milestone-completion {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #204f37;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.progress-page .progress-milestone-completion input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #204f37;
+}
+
+.progress-page .progress-milestone-completion input:disabled {
+    cursor: not-allowed;
+}
+
 .progress-page .progress-milestone-copy {
     display: grid;
     min-width: 0;
@@ -382,6 +411,7 @@
     transform: rotate(225deg);
 }
 
+.progress-page .progress-milestone-completion input:focus-visible,
 .progress-page .progress-task-details summary:focus-visible,
 .progress-page .progress-task-label input:focus-visible {
     outline: 2px solid #204f37;
@@ -453,6 +483,12 @@
 .progress-page .progress-task-empty {
     margin: 0 0 10px;
     color: #6b7a71;
+    font-size: 12px;
+}
+
+.progress-page .progress-milestone-error {
+    margin: 10px 0 0;
+    color: #b42318;
     font-size: 12px;
 }
 
@@ -532,6 +568,10 @@
     .progress-page .progress-milestone-heading {
         flex-direction: column;
         gap: 9px;
+    }
+
+    .progress-page .progress-milestone-actions {
+        justify-content: flex-start;
     }
 
     .progress-page .progress-task-item {

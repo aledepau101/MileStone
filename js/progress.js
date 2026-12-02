@@ -20,6 +20,7 @@ const progressLogic = globalThis.progressLogic;
 if (
     !progressLogic ||
     typeof progressLogic.calculateProgress !== "function" ||
+    typeof progressLogic.getTaskCompletionState !== "function" ||
     typeof progressLogic.isValidDateKey !== "function"
 ) {
     throw new Error("Progress Tracking requires progress-logic.js to load first.");
@@ -28,7 +29,10 @@ if (
 let milestones = [];
 let tasks = [];
 const pendingTaskIds = new Set();
+const pendingMilestoneIds = new Set();
+const staleMilestoneIds = new Set();
 const taskErrors = new Map();
+const milestoneErrors = new Map();
 const expandedMilestoneIds = new Set();
 
 function getLocalDateKey(date = new Date()) {
@@ -192,7 +196,9 @@ function renderTask(task) {
     const dueDate = item.querySelector("[data-task-due-date]");
 
     checkbox.checked = task.completed;
-    checkbox.disabled = pendingTaskIds.has(task.id);
+    checkbox.disabled = pendingTaskIds.has(task.id) ||
+        pendingMilestoneIds.has(task.milestoneId) ||
+        staleMilestoneIds.has(task.milestoneId);
     checkbox.setAttribute(
         "aria-label",
         task.completed
@@ -221,6 +227,8 @@ function renderMilestone(milestone) {
     const name = item.querySelector("[data-milestone-name]");
     const date = item.querySelector("[data-milestone-date]");
     const status = item.querySelector("[data-milestone-status]");
+    const completionCheckbox = item.querySelector("[data-milestone-completion]");
+    const milestoneError = item.querySelector("[data-milestone-error]");
     const details = item.querySelector(".progress-task-details");
     const taskCount = item.querySelector("[data-task-count]");
     const emptyTasks = item.querySelector("[data-task-empty]");
@@ -242,6 +250,30 @@ function renderMilestone(milestone) {
     });
 
     const milestoneTasks = getTasksForMilestone(milestone.id);
+    const completionState = progressLogic.getTaskCompletionState(milestoneTasks);
+    const hasPendingTaskUpdate = milestoneTasks.some((task) =>
+        pendingTaskIds.has(task.id)
+    );
+    completionCheckbox.checked = completionState.checked;
+    completionCheckbox.indeterminate = completionState.indeterminate;
+    completionCheckbox.disabled = completionState.disabled ||
+        pendingMilestoneIds.has(milestone.id) ||
+        hasPendingTaskUpdate ||
+        staleMilestoneIds.has(milestone.id);
+    completionCheckbox.setAttribute(
+        "aria-label",
+        `${completionState.checked
+            ? "Mark all tasks incomplete for"
+            : "Mark all tasks complete for"} ${milestone.name}`
+    );
+    completionCheckbox.addEventListener("change", () => {
+        void updateMilestoneTaskCompletion(milestone.id, completionCheckbox.checked);
+    });
+
+    const errorMessage = milestoneErrors.get(milestone.id);
+    milestoneError.textContent = errorMessage || "";
+    milestoneError.hidden = !errorMessage;
+
     taskCount.textContent = `${milestoneTasks.length} ${
         milestoneTasks.length === 1 ? "task" : "tasks"
     }`;
@@ -306,13 +338,18 @@ async function updateTaskCompletion(taskId, completed) {
     if (!currentTask) {
         return;
     }
-    if (pendingTaskIds.has(taskId)) {
+    if (
+        pendingTaskIds.has(taskId) ||
+        pendingMilestoneIds.has(currentTask.milestoneId) ||
+        staleMilestoneIds.has(currentTask.milestoneId)
+    ) {
         return;
     }
 
     const previousCompleted = currentTask.completed;
     pendingTaskIds.add(taskId);
     taskErrors.delete(taskId);
+    milestoneErrors.delete(currentTask.milestoneId);
     tasks = tasks.map((task) =>
         task.id === taskId ? { ...task, completed } : task
     );
@@ -356,6 +393,107 @@ async function updateTaskCompletion(taskId, completed) {
     }
 }
 
+async function updateMilestoneTaskCompletion(milestoneId, completed) {
+    const milestone = milestones.find((item) => item.id === milestoneId);
+    if (
+        !milestone ||
+        pendingMilestoneIds.has(milestoneId) ||
+        staleMilestoneIds.has(milestoneId)
+    ) {
+        return;
+    }
+
+    const milestoneTasks = getTasksForMilestone(milestoneId);
+    if (
+        milestoneTasks.length === 0 ||
+        milestoneTasks.some((task) => pendingTaskIds.has(task.id))
+    ) {
+        return;
+    }
+
+    const previousCompletion = new Map(
+        milestoneTasks.map((task) => [task.id, task.completed])
+    );
+    pendingMilestoneIds.add(milestoneId);
+    milestoneErrors.delete(milestoneId);
+    milestoneTasks.forEach((task) => taskErrors.delete(task.id));
+    tasks = tasks.map((task) =>
+        task.milestoneId === milestoneId ? { ...task, completed } : task
+    );
+    renderProgress();
+
+    try {
+        const updatedTasks = await progressApi(
+            `/api/milestones/${encodeURIComponent(milestoneId)}/tasks/completion`,
+            {
+                method: "PATCH",
+                body: JSON.stringify({ completed }),
+            },
+            "Unable to update milestone task completion."
+        );
+        if (
+            !Array.isArray(updatedTasks) ||
+            !updatedTasks.every(isTask) ||
+            updatedTasks.some((task) =>
+                task.milestoneId !== milestoneId || task.completed !== completed
+            ) ||
+            new Set(updatedTasks.map((task) => task.id)).size !== updatedTasks.length
+        ) {
+            throw new Error("The server returned invalid milestone task data.");
+        }
+
+        tasks = [
+            ...tasks.filter((task) => task.milestoneId !== milestoneId),
+            ...updatedTasks,
+        ];
+    } catch (error) {
+        tasks = tasks.map((task) => previousCompletion.has(task.id)
+            ? { ...task, completed: previousCompletion.get(task.id) }
+            : task
+        );
+
+        try {
+            const taskList = await progressApi(
+                "/api/tasks",
+                {},
+                "Unable to reconcile task completion."
+            );
+            validateProgressData({ milestones }, taskList);
+            tasks = [
+                ...tasks.filter((task) => task.milestoneId !== milestoneId),
+                ...taskList.filter((task) => task.milestoneId === milestoneId),
+            ];
+
+            const reconciledTasks = getTasksForMilestone(milestoneId);
+            const requestedStateWasReached = reconciledTasks.length > 0 &&
+                reconciledTasks.every((task) => task.completed === completed);
+            if (!requestedStateWasReached) {
+                milestoneErrors.set(
+                    milestoneId,
+                    error instanceof Error
+                        ? error.message
+                        : "Unable to update milestone task completion."
+                );
+            }
+        } catch (reconciliationError) {
+            staleMilestoneIds.add(milestoneId);
+            const originalMessage = error instanceof Error
+                ? error.message
+                : "Unable to update milestone task completion.";
+            const reconciliationMessage = reconciliationError instanceof Error
+                ? reconciliationError.message
+                : "Unable to reload task completion.";
+            milestoneErrors.set(
+                milestoneId,
+                `${originalMessage} Task state could not be confirmed. Refresh the page before changing these tasks. (${reconciliationMessage})`
+            );
+        }
+    } finally {
+        pendingMilestoneIds.delete(milestoneId);
+        renderProgress();
+    }
+}
+
 async function loadProgress() {
     setLoadingState();
 
@@ -367,6 +505,7 @@ async function loadProgress() {
         validateProgressData(thesis, taskList);
         milestones = thesis.milestones;
         tasks = taskList;
+        staleMilestoneIds.clear();
         renderProgress();
     } catch (error) {
         showLoadError(error);

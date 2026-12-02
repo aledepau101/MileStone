@@ -6,6 +6,7 @@ const {
   calculateProgress,
   getMilestoneStatuses,
   getNextDeadline,
+  getTaskCompletionState,
 } = require("../js/progress-logic.js");
 
 const today = "2026-11-30";
@@ -17,6 +18,38 @@ function milestone(id, targetDate = "2026-12-10") {
 function task(id, milestoneId, dueDate, completed = false) {
   return { id, milestoneId, name: `Task ${id}`, dueDate, completed };
 }
+
+test("derives checked, unchecked, indeterminate, and disabled task completion states", () => {
+  assert.deepEqual(getTaskCompletionState([]), {
+    checked: false,
+    indeterminate: false,
+    disabled: true,
+  });
+  assert.deepEqual(getTaskCompletionState([
+    task("a", "m1", "2026-12-01"),
+    task("b", "m1", "2026-12-02"),
+  ]), {
+    checked: false,
+    indeterminate: false,
+    disabled: false,
+  });
+  assert.deepEqual(getTaskCompletionState([
+    task("a", "m1", "2026-12-01", true),
+    task("b", "m1", "2026-12-02"),
+  ]), {
+    checked: false,
+    indeterminate: true,
+    disabled: false,
+  });
+  assert.deepEqual(getTaskCompletionState([
+    task("a", "m1", "2026-12-01", true),
+    task("b", "m1", "2026-12-02", true),
+  ]), {
+    checked: true,
+    indeterminate: false,
+    disabled: false,
+  });
+});
 
 test("returns zero progress and keeps milestones without tasks in progress", () => {
   const result = calculateProgress(

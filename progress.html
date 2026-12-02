@@ -166,8 +166,16 @@
                             <h3 data-milestone-name></h3>
                             <span class="progress-milestone-date" data-milestone-date></span>
                         </div>
-                        <span class="progress-milestone-status" data-milestone-status></span>
+                        <div class="progress-milestone-actions">
+                            <label class="progress-milestone-completion">
+                                <input type="checkbox" data-milestone-completion>
+                                <span>Complete</span>
+                            </label>
+                            <span class="progress-milestone-status" data-milestone-status></span>
+                        </div>
                     </div>
+                    <p class="progress-milestone-error" data-milestone-error
+                        role="alert" hidden></p>
                     <details class="progress-task-details">
                         <summary>
                             <span>Tasks</span>

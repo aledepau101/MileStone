@@ -28,6 +28,17 @@ function assertDateKey(value, name) {
     }
 }
 
+function getTaskCompletionState(tasks) {
+    assertArray(tasks, "Tasks");
+
+    const completedTasks = tasks.filter((task) => task.completed === true).length;
+    return {
+        checked: tasks.length > 0 && completedTasks === tasks.length,
+        indeterminate: completedTasks > 0 && completedTasks < tasks.length,
+        disabled: tasks.length === 0,
+    };
+}
+
 function getMilestoneStatuses(milestones, tasks) {
     assertArray(milestones, "Milestones");
     assertArray(tasks, "Tasks");
@@ -120,6 +131,7 @@ const progressLogicExports = {
     calculateProgress,
     getMilestoneStatuses,
     getNextDeadline,
+    getTaskCompletionState,
     isValidDateKey,
 };
 
