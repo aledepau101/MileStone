@@ -1,9 +1,10 @@
 "use strict";
 
 // Log out: ends the server session, clears the saved user, and returns to the login page.
+// Works on any element with data-logout, and on the planner's .planner-profile icon.
 (() => {
-  const trigger = document.querySelector(".planner-profile");
-  if (!trigger) return;
+  const triggers = document.querySelectorAll("[data-logout], .planner-profile");
+  if (!triggers.length) return;
 
   async function logOut() {
     try {
@@ -14,16 +15,22 @@
     try {
       localStorage.removeItem("currentUser");
     } catch {
-      // localStorage unavailable; nothing to clear.
+      //Nothing to clear.
     }
     window.location.assign("login.html");
   }
 
-  trigger.addEventListener("click", logOut);
-  trigger.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      logOut();
+  triggers.forEach((trigger) => {
+    trigger.addEventListener("click", logOut);
+
+    // Real buttons already handle Enter and Space; other elements need this.
+    if (trigger.tagName !== "BUTTON") {
+      trigger.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          logOut();
+        }
+      });
     }
   });
 })();
