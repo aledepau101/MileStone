@@ -7,85 +7,8 @@
     background: #f5f8f6;
     color: #14281e;
 }
-.planner-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 64px;
-    padding: 0 30px;
-    background: #204f37;
-}
-.planner-brand {
-    color: #ffffff;
-    font-size: 20px;
-    font-weight: 700;
-    text-decoration: none;
-}
-.planner-header-actions {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-}
-.planner-notification {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
-}
-.planner-profile {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: #d8f9df;
-    color: #204f37;
-    font-size: 25px;
-}
-.planner-layout {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    min-height: calc(100vh - 64px);
-}
-.planner-sidebar {
-    padding: 30px 14px;
-    background: #e7f2ed;
-}
-.planner-sidebar nav {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.planner-sidebar nav a,
-.planner-sidebar nav a:visited {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border-radius: 8px;
-    color: #204f37;
-    font-size: 14px;
-    text-decoration: none;
-}
-.nav-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    flex-shrink: 0;
-    font-size: 18px;
-}
-.planner-sidebar nav a:hover,
-.planner-sidebar nav a.active,
-.planner-sidebar nav a.active:visited {
-    background: #d1e3d9;
-    color: #204f37;
-    text-decoration: none;
-}
 .planner-main {
     min-width: 0;
-    padding: 30px;
 }
 .planner-title-row {
     display: flex;
@@ -446,19 +369,6 @@
     }
 }
 @media (max-width: 700px) {
-    .planner-layout {
-        grid-template-columns: 1fr;
-    }
-    .planner-sidebar {
-        padding: 12px;
-    }
-    .planner-sidebar nav {
-        flex-direction: row;
-        flex-wrap: wrap;
-    }
-    .planner-main {
-        padding: 16px;
-    }
     .planner-title-row {
         align-items: flex-start;
         flex-direction: column;

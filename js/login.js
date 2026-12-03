@@ -92,7 +92,6 @@
           body: JSON.stringify({
             email: values.email.trim(),
             password: values.password,
-            role: form.elements.role.value,
           }),
         });
       } catch {

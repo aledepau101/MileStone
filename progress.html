@@ -9,67 +9,67 @@
         <link rel="stylesheet" href="css/styles.css">
         <link rel="stylesheet" href="css/schedule-planner.css">
         <link rel="stylesheet" href="css/progress.css">
+        <link rel="stylesheet" href="css/app-shell.css">
         <script src="js/progress-logic.js" defer></script>
         <script src="js/progress.js" defer></script>
+        <script src="js/app-shell.js" defer></script>
         <script src="js/logout.js" defer></script>
     </head>
     <body class="planner-page progress-page">
-        <header class="planner-header">
-            <a href="dashboard.html" class="planner-brand">MileStone</a>
-            <div class="planner-header-actions">
-                <span class="planner-notification" role="img" aria-label="Notifications">
-                    <svg width="22" height="22" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor"
-                        stroke-width="1.8" stroke-linecap="round"
-                        stroke-linejoin="round" aria-hidden="true">
-                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-                        <path d="M10 21h4"/>
-                    </svg>
-                </span>
-                <span class="planner-profile" role="button" tabindex="0"
-                    aria-label="Log out" title="Log out">&#9786;</span>
+        <header class="app-header">
+            <a href="dashboard.html" class="app-brand">MileStone</a>
+            <div class="app-header-actions">
+                <button type="button" class="app-sidebar-toggle" aria-expanded="true"
+                    aria-controls="app-sidebar" aria-label="Collapse sidebar" title="Collapse sidebar">
+                    <span aria-hidden="true">&#9776;</span>
+                </button>
+                <button type="button" class="app-user-button" aria-haspopup="menu"
+                    aria-expanded="false" aria-controls="app-user-menu" aria-label="Open user menu">
+                    <span class="app-user-initial">?</span>
+                </button>
+                <div id="app-user-menu" class="app-user-menu" role="menu" hidden>
+                    <button type="button" class="app-user-menu-item" role="menuitem" data-logout>
+                        Log out
+                    </button>
+                </div>
             </div>
         </header>
 
-        <div class="planner-layout">
-            <aside class="planner-sidebar">
-                <nav aria-label="Main navigation">
-                    <a href="dashboard.html">
-                        <span class="nav-icon" aria-hidden="true">&#8962;</span>
-                        Dashboard
+        <div class="app-layout">
+            <aside id="app-sidebar" class="app-sidebar">
+                <nav class="app-nav" aria-label="Main navigation">
+                    <a class="app-nav-link" href="dashboard.html" title="Dashboard" aria-label="Dashboard">
+                        <span class="app-nav-icon" aria-hidden="true">&#8962;</span>
+                        <span class="app-nav-label">Dashboard</span>
                     </a>
-                    <a href="schedule-planner.html">
-                        <span class="nav-icon" aria-hidden="true">&#128197;</span>
-                        Schedule Planner
+                    <a class="app-nav-link" href="schedule-planner.html" title="Schedule Planner"
+                        aria-label="Schedule Planner">
+                        <span class="app-nav-icon" aria-hidden="true">&#128197;</span>
+                        <span class="app-nav-label">Schedule Planner</span>
                     </a>
-                    <a href="thesis-milestones.html">
-                        <span class="nav-icon" aria-hidden="true">&#10003;</span>
-                        Thesis Milestones
+                    <a class="app-nav-link" href="thesis-milestones.html" title="Thesis Milestones"
+                        aria-label="Thesis Milestones">
+                        <span class="app-nav-icon" aria-hidden="true">&#10003;</span>
+                        <span class="app-nav-label">Thesis Milestones</span>
                     </a>
-                    <a href="workspace.html">
-                        <span class="nav-icon" aria-hidden="true">&#128193;</span>
-                        Workspace
+                    <a class="app-nav-link active" href="progress.html" title="Progress"
+                        aria-label="Progress" aria-current="page">
+                        <span class="app-nav-icon" aria-hidden="true">&#9638;</span>
+                        <span class="app-nav-label">Progress</span>
                     </a>
-                    <a href="progress.html" class="active" aria-current="page">
-                        <span class="nav-icon" aria-hidden="true">&#9638;</span>
-                        Progress
+                    <a class="app-nav-link" href="workspace.html" title="Workspace" aria-label="Workspace">
+                        <span class="app-nav-icon" aria-hidden="true">&#128193;</span>
+                        <span class="app-nav-label">Workspace</span>
                     </a>
-                    <a href="#">
-                        <span class="nav-icon" aria-hidden="true">&#10003;</span>
-                        Plagiarism Checker
-                    </a>
-                    <a href="#">
-                        <span class="nav-icon" aria-hidden="true">&#9633;</span>
-                        Advisor Feedback
-                    </a>
-                    <a href="resource-support.html">
-                        <span class="nav-icon" aria-hidden="true">&#128214;</span>
-                        Resource Support
+                    <a class="app-nav-link" href="resource-support.html" title="Resource Support"
+                        aria-label="Resource Support">
+                        <span class="app-nav-icon" aria-hidden="true">&#128214;</span>
+                        <span class="app-nav-label">Resource Support</span>
                     </a>
                 </nav>
             </aside>
 
-            <main id="progress-main" class="planner-main progress-main"
+            <main id="progress-main" class="app-main planner-main progress-main"
                 aria-labelledby="progress-page-title" aria-busy="true">
                 <div class="planner-title-row progress-title-row">
                     <div>
@@ -171,10 +171,11 @@
                                 <input type="checkbox" data-milestone-completion>
                                 <span>Complete</span>
                             </label>
-                            <span class="progress-milestone-completion-help"
-                                data-milestone-completion-help hidden>
-                                Add a task to complete this milestone
-                            </span>
+                            <a class="progress-milestone-completion-help"
+                                data-milestone-completion-help href="thesis-milestones.html" hidden>
+                                Add a task to complete this milestone on Thesis Milestones
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
                             <span class="progress-milestone-status" data-milestone-status></span>
                         </div>
                     </div>
