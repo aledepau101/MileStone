@@ -1,5 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+require("../js/progress-logic.js");
 const {
   findCurrentIndex,
   getDashboardState,
@@ -125,14 +126,43 @@ test("describes a milestone by its due date when there is no description", () =>
   assert.equal(describeMilestone(milestones[2], "2026-12-10"), "Was due Dec 4, 2026, 6 days ago.");
 });
 
-test("progress counts milestones whose date has passed", () => {
-  assert.deepEqual(getProgress(milestones, "2026-11-30"), { done: 2, total: 4, percent: 50 });
-  assert.deepEqual(getProgress(milestones, "2026-01-01"), { done: 0, total: 4, percent: 0 });
-  assert.deepEqual(getProgress(milestones, "2027-06-01"), { done: 4, total: 4, percent: 100 });
+test("task progress is zero when there are no tasks", () => {
+  const progress = getProgress([milestones[0]], [], "2026-11-30");
+
+  assert.equal(progress.percentage, 0);
+  assert.equal(progress.completedTasks, 0);
+  assert.equal(progress.totalTasks, 0);
+  assert.equal(progress.completedMilestones, 0);
+  assert.equal(progress.totalMilestones, 1);
 });
 
-test("progress is 0 with no milestones", () => {
-  assert.deepEqual(getProgress([], "2026-11-30"), { done: 0, total: 0, percent: 0 });
+test("task progress rounds partial completion and derives completed milestones from tasks", () => {
+  const taskList = [
+    { id: "a", milestoneId: "a", dueDate: "2026-12-01", completed: true },
+    { id: "b", milestoneId: "b", dueDate: "2026-12-02", completed: false },
+    { id: "c", milestoneId: "b", dueDate: "2026-12-03", completed: false },
+  ];
+  const progress = getProgress(milestones.slice(0, 2), taskList, "2026-11-30");
+
+  assert.equal(progress.percentage, 33);
+  assert.equal(progress.completedTasks, 1);
+  assert.equal(progress.totalTasks, 3);
+  assert.equal(progress.completedMilestones, 1);
+  assert.equal(progress.totalMilestones, 2);
+});
+
+test("task progress is full when all tasks are complete", () => {
+  const taskList = [
+    { id: "a", milestoneId: "a", dueDate: "2026-12-01", completed: true },
+    { id: "b", milestoneId: "b", dueDate: "2026-12-02", completed: true },
+  ];
+  const progress = getProgress(milestones.slice(0, 2), taskList, "2026-11-30");
+
+  assert.equal(progress.percentage, 100);
+  assert.equal(progress.completedTasks, 2);
+  assert.equal(progress.totalTasks, 2);
+  assert.equal(progress.completedMilestones, 2);
+  assert.equal(progress.totalMilestones, 2);
 });
 
 test("describes the final deadline with days left", () => {

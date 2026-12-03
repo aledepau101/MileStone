@@ -72,12 +72,14 @@
     els.currentLink.href = `${MILESTONES_PAGE}?milestone=${encodeURIComponent(view.current.id)}`;
   }
 
-  function renderProgress() {
-    const progress = logic.getProgress(milestones, todayKey);
-    els.progressPercent.textContent = `${progress.percent}%`;
-    els.progressFill.style.width = `${progress.percent}%`;
-    els.progressTrack.setAttribute("aria-valuenow", String(progress.percent));
-    els.progressDetail.textContent = `${progress.done} of ${progress.total} milestones reached`;
+  function renderProgress(tasks) {
+    const progress = logic.getProgress(milestones, tasks, todayKey);
+    els.progressPercent.textContent = `${progress.percentage}%`;
+    els.progressFill.style.width = `${progress.percentage}%`;
+    els.progressTrack.setAttribute("aria-valuenow", String(progress.percentage));
+    els.progressDetail.textContent =
+      `${progress.completedTasks} of ${progress.totalTasks} tasks completed | ` +
+      `${progress.completedMilestones} of ${progress.totalMilestones} milestones done`;
   }
 
   function renderDeadline(finalDeadline) {
@@ -123,6 +125,24 @@
     };
   }
 
+  async function loadTasks() {
+    const response = await fetch("/api/tasks", { credentials: "same-origin" });
+
+    if (response.status === 401) {
+      redirectToLogin();
+      return null;
+    }
+    if (!response.ok) {
+      throw new Error("Request failed.");
+    }
+
+    const data = await response.json().catch(() => ({}));
+    if (!Array.isArray(data)) {
+      throw new Error("The server returned invalid task data.");
+    }
+    return data;
+  }
+
   function move(delta) {
     viewIndex = logic.moveIndex(viewIndex, delta, milestones.length);
     render();
@@ -133,8 +153,8 @@
 
   (async () => {
     try {
-      const thesis = await loadThesis();
-      if (thesis === null) {
+      const [thesis, tasks] = await Promise.all([loadThesis(), loadTasks()]);
+      if (thesis === null || tasks === null) {
         showStatus("Redirecting to log in...");
         return;
       }
@@ -152,7 +172,7 @@
       viewIndex = currentIndex;
       els.ready.hidden = false;
       render();
-      renderProgress();
+      renderProgress(tasks);
     } catch {
       showStatus("Unable to load your milestones. Refresh the page to try again.");
     }

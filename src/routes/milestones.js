@@ -88,6 +88,70 @@ function createMilestonesRouter(prismaClient) {
     }
   });
 
+  router.patch("/:id/tasks/completion", async (req, res) => {
+    try {
+      const body = req.body && typeof req.body === "object" && !Array.isArray(req.body)
+        ? req.body
+        : {};
+      if (typeof body.completed !== "boolean") {
+        return res.status(400).json({
+          errors: { completed: "Completion status must be true or false." },
+        });
+      }
+
+      const prisma = getPrismaClient();
+      const project = await prisma.thesisProject.findUnique({
+        where: { userId: getUserId(req) },
+        select: { id: true },
+      });
+      if (!project) {
+        return res.status(404).json({ error: "Milestone not found." });
+      }
+
+      const result = await prisma.$transaction(async (tx) => {
+        const milestone = await lockMilestone(tx, req.params.id, project.id);
+        if (!milestone) {
+          return { status: "not-found" };
+        }
+
+        const taskWhere = {
+          milestoneId: milestone.id,
+          milestone: {
+            is: {
+              thesisProject: {
+                is: { userId: getUserId(req) },
+              },
+            },
+          },
+        };
+        await tx.task.updateMany({
+          where: taskWhere,
+          data: { completed: body.completed },
+        });
+        const tasks = await tx.task.findMany({
+          where: taskWhere,
+          select: {
+            id: true,
+            name: true,
+            dueDate: true,
+            completed: true,
+            milestoneId: true,
+          },
+          orderBy: [{ dueDate: "asc" }, { id: "asc" }],
+        });
+
+        return { status: "updated", tasks };
+      });
+
+      if (result.status === "not-found") {
+        return res.status(404).json({ error: "Milestone not found." });
+      }
+      res.json(result.tasks);
+    } catch (error) {
+      logAndRespondWithServerError(res, error);
+    }
+  });
+
   router.put("/:id", async (req, res) => {
     try {
       const prisma = getPrismaClient();

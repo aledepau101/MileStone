@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="#204f37">
+        <title>Progress Tracking | MileStone</title>
+
+        <link rel="stylesheet" href="css/styles.css">
+        <link rel="stylesheet" href="css/schedule-planner.css">
+        <link rel="stylesheet" href="css/progress.css">
+        <script src="js/progress-logic.js" defer></script>
+        <script src="js/progress.js" defer></script>
+        <script src="js/logout.js" defer></script>
+    </head>
+    <body class="planner-page progress-page">
+        <header class="planner-header">
+            <a href="dashboard.html" class="planner-brand">MileStone</a>
+            <div class="planner-header-actions">
+                <span class="planner-notification" role="img" aria-label="Notifications">
+                    <svg width="22" height="22" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                        <path d="M10 21h4"/>
+                    </svg>
+                </span>
+                <span class="planner-profile" role="button" tabindex="0"
+                    aria-label="Log out" title="Log out">&#9786;</span>
+            </div>
+        </header>
+
+        <div class="planner-layout">
+            <aside class="planner-sidebar">
+                <nav aria-label="Main navigation">
+                    <a href="dashboard.html">
+                        <span class="nav-icon" aria-hidden="true">&#8962;</span>
+                        Dashboard
+                    </a>
+                    <a href="schedule-planner.html">
+                        <span class="nav-icon" aria-hidden="true">&#128197;</span>
+                        Schedule Planner
+                    </a>
+                    <a href="thesis-milestones.html">
+                        <span class="nav-icon" aria-hidden="true">&#10003;</span>
+                        Thesis Milestones
+                    </a>
+                    <a href="workspace.html">
+                        <span class="nav-icon" aria-hidden="true">&#128193;</span>
+                        Workspace
+                    </a>
+                    <a href="progress.html" class="active" aria-current="page">
+                        <span class="nav-icon" aria-hidden="true">&#9638;</span>
+                        Progress
+                    </a>
+                    <a href="#">
+                        <span class="nav-icon" aria-hidden="true">&#10003;</span>
+                        Plagiarism Checker
+                    </a>
+                    <a href="#">
+                        <span class="nav-icon" aria-hidden="true">&#9633;</span>
+                        Advisor Feedback
+                    </a>
+                    <a href="resource-support.html">
+                        <span class="nav-icon" aria-hidden="true">&#128214;</span>
+                        Resource Support
+                    </a>
+                </nav>
+            </aside>
+
+            <main id="progress-main" class="planner-main progress-main"
+                aria-labelledby="progress-page-title" aria-busy="true">
+                <div class="planner-title-row progress-title-row">
+                    <div>
+                        <h1 id="progress-page-title">Progress</h1>
+                        <p>See how far you've come.</p>
+                    </div>
+                </div>
+
+                <section class="progress-overview" aria-labelledby="progress-overview-title">
+                    <h2 id="progress-overview-title" class="progress-visually-hidden">
+                        Progress overview
+                    </h2>
+
+                    <div class="progress-ring-column">
+                        <div id="progress-ring" class="progress-ring"
+                            role="img" aria-label="Progress is loading"
+                            data-progress-ring>
+                            <span id="progress-percentage" class="progress-ring-value">--</span>
+                            <span class="progress-ring-percent" aria-hidden="true">%</span>
+                        </div>
+                        <p class="progress-ring-caption">Overall progress</p>
+                    </div>
+
+                    <div class="progress-overview-content">
+                        <div class="progress-overview-badges">
+                            <span id="progress-status-badge"
+                                class="progress-status-badge"
+                                data-progress-status
+                                data-status="loading"
+                                aria-live="polite">Loading</span>
+                            <span id="current-term-badge" class="progress-term-badge">
+                                Current Term
+                            </span>
+                        </div>
+
+                        <p id="progress-summary" class="progress-summary" aria-live="polite">
+                            Your progress summary will appear here.
+                        </p>
+
+                        <dl class="progress-metrics">
+                            <div class="progress-metric">
+                                <dt>Milestones done</dt>
+                                <dd>
+                                    <span id="milestones-done">--</span>
+                                    <span class="progress-metric-divider" aria-hidden="true">/</span>
+                                    <span id="milestones-total">--</span>
+                                    <span class="progress-visually-hidden">milestones completed</span>
+                                </dd>
+                            </div>
+                            <div class="progress-metric">
+                                <dt>Next deadline</dt>
+                                <dd id="next-deadline">--</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </section>
+
+                <section class="progress-state-region" aria-label="Progress loading and messages">
+                    <p id="progress-loading" class="progress-state progress-loading"
+                        role="status" aria-live="polite">
+                        Loading your progress...
+                    </p>
+                    <p id="progress-empty" class="progress-state progress-empty" hidden>
+                        No milestones yet. Add milestones and tasks to start tracking progress.
+                    </p>
+                    <p id="progress-error" class="progress-state progress-error"
+                        role="alert" hidden></p>
+                </section>
+
+                <section class="progress-timeline-section"
+                    aria-labelledby="milestone-timeline-title">
+                    <div class="progress-section-heading">
+                        <h2 id="milestone-timeline-title">Milestone timeline</h2>
+                        <p>Track each milestone and its tasks.</p>
+                    </div>
+                    <p id="milestone-timeline-empty" class="progress-timeline-empty"
+                        role="status" hidden>
+                        No milestones to display yet.
+                    </p>
+                    <ol id="milestone-timeline" class="progress-timeline"
+                        aria-label="Milestone progress timeline"></ol>
+                </section>
+            </main>
+        </div>
+
+        <template id="progress-milestone-template">
+            <li class="progress-timeline-item">
+                <div class="progress-timeline-marker" aria-hidden="true">
+                    <span class="progress-timeline-number"></span>
+                </div>
+                <article class="progress-milestone-card">
+                    <div class="progress-milestone-heading">
+                        <div class="progress-milestone-copy">
+                            <h3 data-milestone-name></h3>
+                            <span class="progress-milestone-date" data-milestone-date></span>
+                        </div>
+                        <div class="progress-milestone-actions">
+                            <label class="progress-milestone-completion">
+                                <input type="checkbox" data-milestone-completion>
+                                <span>Complete</span>
+                            </label>
+                            <span class="progress-milestone-completion-help"
+                                data-milestone-completion-help hidden>
+                                Add a task to complete this milestone
+                            </span>
+                            <span class="progress-milestone-status" data-milestone-status></span>
+                        </div>
+                    </div>
+                    <p class="progress-milestone-error" data-milestone-error
+                        role="alert" hidden></p>
+                    <details class="progress-task-details">
+                        <summary>
+                            <span>Tasks</span>
+                            <span class="progress-task-count" data-task-count></span>
+                        </summary>
+                        <p class="progress-task-empty" data-task-empty hidden>
+                            No tasks for this milestone.
+                        </p>
+                        <ul class="progress-task-list" data-task-list></ul>
+                    </details>
+                </article>
+            </li>
+        </template>
+
+        <template id="progress-task-template">
+            <li class="progress-task-item">
+                <label class="progress-task-label">
+                    <input type="checkbox" data-task-completion>
+                    <span data-task-name></span>
+                </label>
+                <span class="progress-task-date" data-task-due-date></span>
+            </li>
+        </template>
+    </body>
+</html>
