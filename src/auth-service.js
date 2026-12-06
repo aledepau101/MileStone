@@ -3,8 +3,6 @@
 // Signup and login logic. Dependencies are passed in so this can be tested without a database.
 const { validateSignupFields, validateLoginFields } = require("../js/validation");
 
-const ROLES = ["student", "advisor"];
-
 const toUser = (user) => ({
   id: user.id,
   name: user.name,
@@ -15,7 +13,7 @@ const toUser = (user) => ({
 const normalizeEmail = (email) => (typeof email === "string" ? email.trim().toLowerCase() : "");
 
 async function signup(body, { prisma, bcrypt }) {
-  const { name, email, password, role } = body ?? {};
+  const { name, email, password } = body ?? {};
 
   const errors = validateSignupFields({
     fullName: name,
@@ -34,9 +32,6 @@ async function signup(body, { prisma, bcrypt }) {
   if (!errors.password && password.length > 72) {
     errors.password = "Password must be 72 characters or fewer.";
   }
-  if (!ROLES.includes(role)) {
-    errors.role = "Choose student or advisor.";
-  }
   if (Object.keys(errors).length > 0) {
     return { status: 400, body: { errors } };
   }
@@ -51,7 +46,12 @@ async function signup(body, { prisma, bcrypt }) {
   const passwordHash = await bcrypt.hash(password, 10);
   try {
     const user = await prisma.user.create({
-      data: { name: name.trim(), email: normalizedEmail, passwordHash, role },
+      data: {
+        name: name.trim(),
+        email: normalizedEmail,
+        passwordHash,
+        role: "student",
+      },
     });
     return { status: 201, body: toUser(user), userId: user.id };
   } catch (error) {

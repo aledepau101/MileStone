@@ -109,7 +109,6 @@
             name: values.fullName.trim(),
             email: values.email.trim(),
             password: values.password,
-            role: "student",
           }),
         });
       } catch {
