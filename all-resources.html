@@ -7,56 +7,68 @@
         <link rel="stylesheet" href="css/styles.css">
         <link rel="stylesheet" href="css/resource-card.css">
         <link rel="stylesheet" href="css/resource-pages.css">
+        <link rel="stylesheet" href="css/app-shell.css">
         <script src="js/resource-card-logic.js" defer></script>
         <script src="js/resource-card.js" defer></script>
         <script src="js/resource-data.js" defer></script>
         <script src="js/resource-pages.js" defer></script>
+        <script src="js/app-shell.js" defer></script>
+        <script src="js/logout.js" defer></script>
     </head>
     <body class="resource-page" data-resource-page="all">
-        <header class="resource-page__header">
-            <a class="resource-page__brand" href="dashboard.html">MileStone</a>
-            <div class="resource-page__header-actions">
-                <span class="resource-page__notification" role="img" aria-label="Notifications">&#128276;</span>
-                <span class="resource-page__profile" role="img" aria-label="User profile">&#9786;</span>
+        <header class="app-header">
+            <a href="dashboard.html" class="app-brand">MileStone</a>
+            <div class="app-header-actions">
+                <button type="button" class="app-sidebar-toggle" aria-expanded="true"
+                    aria-controls="app-sidebar" aria-label="Collapse sidebar" title="Collapse sidebar">
+                    <span aria-hidden="true">&#9776;</span>
+                </button>
+                <button type="button" class="app-user-button" aria-haspopup="menu"
+                    aria-expanded="false" aria-controls="app-user-menu" aria-label="Open user menu">
+                    <span class="app-user-initial">?</span>
+                </button>
+                <div id="app-user-menu" class="app-user-menu" role="menu" hidden>
+                    <button type="button" class="app-user-menu-item" role="menuitem" data-logout>
+                        Log out
+                    </button>
+                </div>
             </div>
         </header>
 
-        <div class="resource-page__layout">
-            <aside class="resource-page__sidebar">
-                <nav class="resource-page__nav" aria-label="Main navigation">
-                    <a class="resource-page__nav-link" href="dashboard.html">
-                        <span class="resource-page__nav-icon" aria-hidden="true">&#8962;</span>
-                        Dashboard
+        <div class="app-layout">
+            <aside id="app-sidebar" class="app-sidebar">
+                <nav class="app-nav" aria-label="Main navigation">
+                    <a class="app-nav-link" href="dashboard.html" title="Dashboard" aria-label="Dashboard">
+                        <span class="app-nav-icon" aria-hidden="true">&#8962;</span>
+                        <span class="app-nav-label">Dashboard</span>
                     </a>
-                    <a class="resource-page__nav-link" href="schedule-planner.html">
-                        <span class="resource-page__nav-icon" aria-hidden="true">&#128197;</span>
-                        Schedule Planner
+                    <a class="app-nav-link" href="schedule-planner.html" title="Schedule Planner"
+                        aria-label="Schedule Planner">
+                        <span class="app-nav-icon" aria-hidden="true">&#128197;</span>
+                        <span class="app-nav-label">Schedule Planner</span>
                     </a>
-                    <a class="resource-page__nav-link" href="#">
-                        <span class="resource-page__nav-icon" aria-hidden="true">&#128193;</span>
-                        Workspace
+                    <a class="app-nav-link" href="thesis-milestones.html" title="Thesis Milestones"
+                        aria-label="Thesis Milestones">
+                        <span class="app-nav-icon" aria-hidden="true">&#10003;</span>
+                        <span class="app-nav-label">Thesis Milestones</span>
                     </a>
-                    <a class="resource-page__nav-link" href="progress.html">
-                        <span class="resource-page__nav-icon" aria-hidden="true">&#9638;</span>
-                        Progress
+                    <a class="app-nav-link" href="progress.html" title="Progress" aria-label="Progress">
+                        <span class="app-nav-icon" aria-hidden="true">&#9638;</span>
+                        <span class="app-nav-label">Progress</span>
                     </a>
-                    <a class="resource-page__nav-link" href="#">
-                        <span class="resource-page__nav-icon" aria-hidden="true">&#10003;</span>
-                        Plagiarism Checker
+                    <a class="app-nav-link" href="workspace.html" title="Workspace" aria-label="Workspace">
+                        <span class="app-nav-icon" aria-hidden="true">&#128193;</span>
+                        <span class="app-nav-label">Workspace</span>
                     </a>
-                    <a class="resource-page__nav-link" href="#">
-                        <span class="resource-page__nav-icon" aria-hidden="true">&#9633;</span>
-                        Advisor Feedback
-                    </a>
-                    <a class="resource-page__nav-link resource-page__nav-link--active"
-                        href="resource-support.html" aria-current="page">
-                        <span class="resource-page__nav-icon" aria-hidden="true">&#128214;</span>
-                        Resource Support
+                    <a class="app-nav-link active" href="resource-support.html" title="Resource Support"
+                        aria-label="Resource Support" aria-current="page">
+                        <span class="app-nav-icon" aria-hidden="true">&#128214;</span>
+                        <span class="app-nav-label">Resource Support</span>
                     </a>
                 </nav>
             </aside>
 
-            <main class="resource-page__main resource-page__main--all">
+            <main class="app-main resource-page__main resource-page__main--all">
                 <section class="resource-page__intro" aria-labelledby="resource-page-title">
                     <h1 id="resource-page-title">Resource Support</h1>
                     <p>Find campus services and tools to help you move your thesis forward.</p>

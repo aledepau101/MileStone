@@ -75,6 +75,15 @@ test("login succeeds with the right email, password, and role", async () => {
   assert.equal(result.userId, "id-1");
 });
 
+test("login without an account type still accepts advisor accounts", async () => {
+  const deps = createDeps();
+  await signup({ ...newAccount, role: "advisor" }, deps);
+  const result = await login({ email: newAccount.email, password: newAccount.password }, deps);
+
+  assert.equal(result.status, 200);
+  assert.equal(result.body.role, "advisor");
+});
+
 test("login rejects a wrong password, unknown email, or wrong role with one generic error", async () => {
   const deps = createDeps();
   await signup(newAccount, deps);
