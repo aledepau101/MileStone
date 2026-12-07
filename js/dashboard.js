@@ -46,6 +46,9 @@
   let milestones = [];
   let currentIndex = -1;
   let viewIndex = -1;
+  let dashboardReady = false;
+  let progressRefreshRequested = false;
+  let progressRefreshVersion = 0;
 
   function setSideCard(card, nameElement, dateElement, milestone) {
     // The card keeps its space when empty so the timeline doesn't jump around.
@@ -125,12 +128,15 @@
     };
   }
 
-  async function loadTasks() {
+  async function loadTasks(redirectOnUnauthorized = true) {
     const response = await fetch("/api/tasks", { credentials: "same-origin" });
 
     if (response.status === 401) {
-      redirectToLogin();
-      return null;
+      if (redirectOnUnauthorized) {
+        redirectToLogin();
+        return null;
+      }
+      throw new Error("Request failed.");
     }
     if (!response.ok) {
       throw new Error("Request failed.");
@@ -142,6 +148,29 @@
     }
     return data;
   }
+
+  async function refreshProgress() {
+    const refreshVersion = ++progressRefreshVersion;
+
+    try {
+      const tasks = await loadTasks(false);
+      if (refreshVersion === progressRefreshVersion) {
+        renderProgress(tasks);
+      }
+    } catch (error) {
+      if (refreshVersion === progressRefreshVersion) {
+        console.error("Unable to refresh dashboard progress.", error);
+      }
+    }
+  }
+
+  document.addEventListener("tasks:changed", () => {
+    if (!dashboardReady) {
+      progressRefreshRequested = true;
+      return;
+    }
+    void refreshProgress();
+  });
 
   function move(delta) {
     viewIndex = logic.moveIndex(viewIndex, delta, milestones.length);
@@ -162,6 +191,11 @@
       milestones = thesis.milestones;
       showStatus("");
       renderDeadline(thesis.finalDeadline);
+      dashboardReady = true;
+      if (progressRefreshRequested) {
+        progressRefreshRequested = false;
+        void refreshProgress();
+      }
 
       if (logic.getDashboardState(milestones) === "empty") {
         els.empty.hidden = false;
