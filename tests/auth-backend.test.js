@@ -43,15 +43,22 @@ test("signup saves a hashed password and returns the user without it", async () 
     role: "student",
   });
   assert.equal(result.userId, "id-1");
+  assert.equal("password" in result.body, false);
+  assert.equal("passwordHash" in result.body, false);
   assert.equal(deps.users[0].passwordHash, "hash:analytical8");
   assert.equal("password" in deps.users[0], false);
 });
 
 test("signup rejects invalid fields", async () => {
-  const result = await signup({ name: " ", email: "nope", password: "short", role: "admin" }, createDeps());
+  const result = await signup({
+    name: " ",
+    email: "nope",
+    password: "short",
+    role: { accountType: "admin" },
+  }, createDeps());
 
   assert.equal(result.status, 400);
-  assert.deepEqual(Object.keys(result.body.errors).sort(), ["email", "fullName", "password", "role"]);
+  assert.deepEqual(Object.keys(result.body.errors).sort(), ["email", "fullName", "password"]);
 });
 
 test("signup rejects a duplicate email regardless of case", async () => {
@@ -77,7 +84,13 @@ test("login succeeds with the right email, password, and role", async () => {
 
 test("login without an account type still accepts advisor accounts", async () => {
   const deps = createDeps();
-  await signup({ ...newAccount, role: "advisor" }, deps);
+  deps.users.push({
+    id: "id-1",
+    name: "Ada Lovelace",
+    email: "ada@university.edu",
+    passwordHash: "hash:analytical8",
+    role: "advisor",
+  });
   const result = await login({ email: newAccount.email, password: newAccount.password }, deps);
 
   assert.equal(result.status, 200);

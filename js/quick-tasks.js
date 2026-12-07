@@ -185,6 +185,7 @@
                 tasks = tasks.map((currentTask) =>
                     currentTask.id === task.id ? updatedTask : currentTask
                 );
+                document.dispatchEvent(new Event("tasks:changed"));
             } catch (error) {
                 tasks = tasks.map((currentTask) =>
                     currentTask.id === task.id

@@ -6,7 +6,7 @@
     <title>Dashboard | MileStone</title>
 
     <link rel="stylesheet" href="css/dashboard.css">
-    <!-- Quick Tasks (#7): add its stylesheet link here. -->
+    <link rel="stylesheet" href="css/quick-tasks.css">
     <link rel="stylesheet" href="css/app-shell.css">
 
     <script src="js/progress-logic.js" defer></script>
@@ -137,7 +137,7 @@
                     <p class="dash-progress-detail" id="dash-progress-detail"></p>
                 </a>
 
-                <!-- Quick Tasks (#7): add its mount element here. -->
+                <section data-quick-tasks aria-labelledby="quick-tasks-heading"></section>
             </section>
 
             <section class="dash-empty" id="dash-empty" hidden aria-labelledby="dash-empty-heading">
@@ -148,6 +148,5 @@
         </main>
     </div>
 
-    <!-- Quick Tasks (#7): add its script tag here. -->
-</body>
+    <script src="js/quick-tasks.js" defer></script>
 </html>

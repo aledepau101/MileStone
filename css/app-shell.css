@@ -115,6 +115,21 @@
     background: #e7f2ed;
 }
 
+.app-user-menu.has-error {
+    width: min(280px, calc(100vw - 32px));
+}
+
+.app-logout-error {
+    margin: 0 0 5px;
+    padding: 8px;
+    border: 1px solid #efc7c3;
+    border-radius: 6px;
+    background: #fff6f5;
+    color: #a12c25;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
 .app-layout {
     display: grid;
     grid-template-columns: var(--app-sidebar-width) minmax(0, 1fr);
