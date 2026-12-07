@@ -1,106 +1,104 @@
 # MileStone
 
-MileStone is a web app that helps graduate students plan and track their thesis milestones. The frontend is built with HTML, CSS, and JavaScript. An Express backend and Prisma persistence layer are being added; the existing sign-up, login, and calendar page scripts continue to use localStorage until their API routes are integrated.
-
-## Requirements
-
-- A modern web browser (Chrome, Edge, Firefox, or Safari)
-- [Git](https://git-scm.com/)
-- [Node.js](https://nodejs.org/) 18.18 or newer and npm
-- A MySQL-compatible TiDB Cloud database with TLS enabled
-
-## Installing Dependencies
-
-Install the Node dependencies from the repository root:
-```sh
-npm install
-```
-
-## Backend setup
-
-1. Copy `.env.example` to `.env` and replace its placeholder values with your TiDB Cloud connection details. Keep `?sslaccept=strict` in `DATABASE_URL`.
-2. Generate the Prisma client and apply the checked-in migrations:
-   ```sh
-   npm run postinstall
-   npm run db:migrate
-   ```
-3. Optionally add the development demo user and two sample events:
-   ```sh
-   npm run db:seed
-   ```
-   The seed password is defined in `prisma/seed.js` and is for development only.
-4. Start the server:
-   ```sh
-   npm run dev
-   ```
-   Open `http://localhost:3000`; `/` redirects to the login page. `GET /api/health` checks the database connection and reports the user count.
-
-The server serves only `/css`, `/js`, and `login.html`, `signup.html`, `dashboard.html`, `schedule-planner.html`, `thesis-milestones.html`, and `workspace.html`; it does not expose the repository root as static content.
-
-## Database migrations
-
-The initial migration is generated from `prisma/schema.prisma` without a shadow database:
-```sh
-npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script --output prisma/migrations/0_init/migration.sql
-```
-
-Apply migrations with `npm run db:migrate` (`prisma migrate deploy`). Do not use `prisma migrate dev` with the TiDB Cloud host.
-
-## Running the Application Locally
-
-1. Clone the repo and open it in VS Code:
-   ```
-   git clone https://github.com/aledepau101/MileStone.git
-   cd MileStone
-   code .
-   ```
-2. Complete the [backend setup](#backend-setup).
-3. Start the Express server with `npm run dev` and open `http://localhost:3000`.
+MileStone is a thesis-planning web app for graduate students. It provides account access, calendar planning, milestone and task tracking, thesis progress views, a personal workspace, and a searchable catalog of campus resources.
 
 ## Implemented Features
-1. **Sign up and log in.** New users can create an account on the signup page and then log in. The signup form checks required fields, email format, an 8-character minimum password, matching passwords, and duplicate emails. Account information is stored in the browser's localStorage. After logging in, the user is taken to the dashboard. Authentication is simulated, and passwords are stored unencrypted, so don't use real passwords.
 
-2. **Schedule Planner.** A logged-in user can create events that appear on both the Month and Week tabs of the calendar. Events can be edited or deleted, and changes show up in both views. Events are saved in localStorage, so they remain after a page refresh.
+- **Accounts:** Users can sign up and log in. Signup always creates a student account; the server sets the role. The browser only clears its signed-in state and redirects after the server confirms logout.
+- **Schedule Planner:** Create, edit, and delete calendar events in Month and Week views.
+- **Thesis Milestones and Tasks:** Set a final deadline, manage dated milestones and their tasks, and update task completion.
+- **Progress:** View overall thesis progress, milestone status, and task deadlines.
+- **Dashboard Quick Tasks:** Review milestone tasks and mark them complete from the Dashboard.
+- **Workspace:** Organize notes, folders, and file uploads; download files and manage folder contents.
+- **Resource Support:** Browse and search the Resource Support and All Resources pages. Their catalog is bundled with the frontend; there is no server-side resource API.
 
-3. **Thesis Milestones.** A logged-in user can set a thesis final deadline and add, edit, or delete milestones. Milestones are stored in MySQL and listed by target date. A milestone date cannot be later than the final deadline.
+## Tech Stack
 
-4. **Workspace.** A user can organize notes, uploads, and nested folders under the four default workspace folders. Workspace data is stored in MySQL through the API. Uploads are limited to PDF, DOCX, and TXT files up to 5 MiB each, with a 50 MiB per-user file quota.
+- Node.js 18.18 or newer
+- Express 4
+- Prisma 6
+- MySQL on TiDB Cloud
+- Multer for file uploads
+- Plain HTML, CSS, and JavaScript for the frontend
 
-## Testing the Features
+## Local Setup
 
-**Automated tests** (database-backed API tests require the Prisma schema to be migrated first):
+1. Clone the repository and enter its folder:
+   ```sh
+   git clone <repository-url>
+   cd MileStone
+   ```
+2. Install dependencies:
+   ```sh
+   npm install
+   ```
+3. Copy `.env.example` to `.env`. For example:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+   On macOS or Linux, use `cp .env.example .env`.
+4. Ask the team for the `DATABASE_URL` privately and set it in `.env`. Do not put database credentials in source files or messages that are not private.
+5. Generate the Prisma Client:
+   ```sh
+   npx prisma generate
+   ```
+6. Start the server:
+   ```sh
+   npm start
+   ```
+   The server defaults to port 3000. Check the database connection with `GET /api/health`; a healthy response includes `{"status":"ok","userCount":N}`.
+
+## Database Migrations
+
+Apply committed migrations with:
+
+```sh
+npx prisma migrate deploy
 ```
-node --test
+
+Use `migrate deploy`, not `migrate dev`: the shared TiDB setup does not support the temporary shadow-database workflow used by `migrate dev`. Because the development database is shared, one person should apply pending migrations after telling the team. Do not independently apply schema changes to the shared database.
+
+## Available Scripts
+
+- `npm start` — start the Express server.
+- `npm run dev` — start the server with Node.js watch mode.
+- `npm run lint` — run ESLint across the repository.
+- `npm run postinstall` — generate the Prisma Client; npm runs this lifecycle script after installation.
+- `npm run db:migrate` — apply committed migrations with `prisma migrate deploy`.
+- `npm run db:seed` — add development demo data.
+- `npm test` — run the Node.js test suite.
+
+## Testing and Lint
+
+Run the test suite and linter with:
+
+```sh
+npm test
+npm run lint
 ```
 
-**Sign up and log in (manual)**
-1. Start the app with `npm run dev` and open `http://localhost:3000/signup.html`.
-2. Sign up: enter a name, email, and password (8 or more characters) and submit. You'll be taken to the dashboard.
-3. Log in: log in with the same credentials and confirm you reach the dashboard.
-4. Invalid login: try a wrong password or an unregistered email. Confirm the app rejects the attempt and shows an error.
-5. Validation: submit the signup form with empty fields, a short password, or mismatched passwords. Confirm it shows errors and does not create an account.
+Database-backed API tests use uniquely named throwaway users in the shared database and clean them up afterward. Ensure the shared development database is configured and available before running them. Workspace upload tests transfer large files and can take longer or time out on a slow connection.
 
-**Schedule Planner (manual)**
-1. After logging in, open the Schedule Planner page at `http://localhost:3000/schedule-planner.html`.
-2. Create: add a new event with a title, date, and time. Confirm it appears on the Month tab on the correct day.
-3. Week view: switch to the Week tab and confirm the same event appears on the correct day and time slot.
-4. Edit: open the event, change its title or date, and save. Confirm the update shows in both Month and Week views.
-5. Delete: delete the event. Confirm it disappears from both views.
-6. Persistence: create an event, then refresh the page. Confirm the event is still there.
+## Security
 
-**Thesis Milestones (manual)**
-1. Open `http://localhost:3000/thesis-milestones.html` while logged in.
-2. Set a final deadline, then add milestones with names and target dates on or before that date.
-3. Confirm milestones appear in date order, can be edited and deleted, and remain after refreshing the page.
-4. Try adding a milestone without a name or with a target date after the final deadline. Confirm the page shows an inline error.
+- `.env` is ignored by Git. Never commit credentials or share them outside a private channel.
+- Passwords are stored as bcrypt hashes.
+- Workspace uploads are stored in database rows. Files are limited to 5 MiB each and 50 MiB per user; downloads are served as attachments only to the file's owner.
+- Logout removes the browser's signed-in state only after the server confirms the logout request.
 
-**Workspace (manual)**
-1. Open `http://localhost:3000/workspace.html` while logged in.
-2. Confirm the four default folders and Thesis Sections subfolders appear, and that selecting folders updates breadcrumbs and contents.
-3. Add a folder, a note, and a supported file. Confirm counts and Recent Files & Notes update and remain after refreshing.
-4. Edit or rename an item, download an upload, and confirm the download matches the original.
-5. Delete an item or folder and confirm the confirmation reports the items and folders that will be removed.
-6. Try an unsupported file, an upload over 5 MiB, and a note over 100,000 characters; confirm the page reports the validation errors.
+## Known Limitations
+
+- Workspace upload data is stored in the database, with a 5 MiB per-file limit and 50 MiB per-user quota.
+- Workspace upload tests send large payloads and may time out on a slow connection.
+- `npm audit` reports four high-severity advisories in the Prisma 6 CLI dependency tree. Addressing them requires upgrading to Prisma 7.
+- Resource pages use a bundled frontend catalog rather than a server-side resource API.
+
+## Documentation
+
+- [Database setup](docs/database-setup.md)
+- [UML diagrams](docs/uml/)
+- [AI design review](docs/ai-design-review.md)
 
 ## AI Usage Disclosure
-We used GitHub Copilot (agent mode) and the Figma MCP Server to build the Sprint 1 features. The Figma MCP Server gave Copilot the layout, colors, and components from our Figma frames, and Copilot generated first drafts of the HTML, CSS, JavaScript, and tests from our issues' acceptance criteria. We reviewed all generated code, tested each acceptance criterion by hand and with automated tests (`node --test`), and fixed the problems we found, including a bug where the week view placed early-morning events in the 8 AM row.
+
+GitHub Copilot Agent Mode was used to propose and generate parts of MileStone, including database and backend work. The team reviewed the generated work and verified the database design and implementation; see the [AI design review](docs/ai-design-review.md) for details.
